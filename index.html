@@ -75,6 +75,9 @@ header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:c
 .nb:hover{background:var(--soft)}.nb.cur{background:var(--soft);box-shadow:inset 3px 0 0 var(--acc)}
 .nt{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nd{font-size:13px;color:var(--mute)}
 #list .empty{padding:20px;color:var(--mute)}
+.dver{padding:8px 12px 0 16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dver span{flex:1;min-width:0}#bUpd{height:36px;font-size:13px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}#bUpd.new{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+.dver+.dfoot{border-top:0}
 .dfoot{padding:10px 16px calc(12px + var(--gap) + env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none}.dot.ok{background:#1f9d55}.dot.busy{background:#e0a400}
 .pop{position:fixed;z-index:31;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:6px;display:flex;flex-direction:column;min-width:250px;max-height:calc(100% - 80px);overflow-y:auto}
@@ -230,6 +233,7 @@ body.finding #zoom{display:none}body.pres #find{display:none}
   <div class="dh"><h2>내 노트</h2><button class="tb pri" id="bNew"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>새 노트</button><button class="ib" id="bClose" data-i="close" aria-label="닫기"></button></div>
   <input id="q" type="search" placeholder="제목·내용 검색" aria-label="노트 검색">
   <ul id="list"></ul>
+  <div class="dver"><span id="ver"></span><button class="tb" id="bUpd">최신 버전으로 새로 고침</button></div>
   <div class="dfoot"><span class="dot" id="sdot"></span><span id="st">이 기기에 저장</span></div>
 </aside>
 
@@ -773,7 +777,20 @@ $('#list').addEventListener('click',async e=>{const o=e.target.closest('[data-id
 $('#q').addEventListener('input',renderList);
 $('#title').addEventListener('input',()=>{if(!note)return;note.title=$('#title').value;dirty();renderList()});
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')$('#title').blur()});
-function drawer(o){$('#drawer').classList.toggle('open',o);$('#scrim').hidden=!o;if(o){renderList();status()}}
+function drawer(o){$('#drawer').classList.toggle('open',o);$('#scrim').hidden=!o;if(o){renderList();status();checkVer()}}
+/* ---------- app version / refresh ---------- */
+const APPV='2026.12.03-2';
+$('#ver').textContent='버전 '+APPV;
+let verChecked=0;
+async function latestV(){const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)throw new Error('http');const m=(await r.text()).match(/const APPV='([^']+)'/);return m?m[1]:null}
+async function checkVer(){if(location.protocol!=='https:'||Date.now()-verChecked<60000)return;verChecked=Date.now();try{const v=await latestV();const b=$('#bUpd');if(v&&v!==APPV){b.classList.add('new');b.textContent='새 버전 '+v+' · 새로 고침'}else{b.classList.remove('new');b.textContent='최신 버전으로 새로 고침'}}catch(e){}}
+async function hardRefresh(){const b=$('#bUpd');b.disabled=true;toast('최신 버전을 받는 중…');
+  try{await fetch('./',{cache:'reload'});await fetch('./index.html',{cache:'reload'});await fetch('./sw.js',{cache:'reload'})}catch(e){b.disabled=false;toast('인터넷에 연결되어 있지 않아요 · 연결한 뒤 다시 눌러 주세요');return}
+  try{if(editing)commitEdit()}catch(e){}
+  await new Promise(r=>setTimeout(r,cdb&&cuid?2600:700));try{await cq}catch(e){}
+  try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+  location.reload()}
+$('#bUpd').onclick=hardRefresh;
 $('#bMenu').onclick=()=>drawer(true);$('#bClose').onclick=()=>drawer(false);$('#scrim').onclick=()=>drawer(false);
 $('#bNew').onclick=()=>{newNote();drawer(false)};
 
