@@ -167,6 +167,11 @@ body.pres header,body.pres #tools,body.pres #ctx,body.pres #zoom,body.pres #hint
 #printbox{display:none}
 @media print{@page{margin:10mm}html,body{overflow:visible!important;height:auto!important;background:#fff!important}body>*:not(#printbox){display:none!important}#printbox{display:block}#printbox .pg{break-after:page;page-break-after:always;text-align:center}#printbox .pg:last-child{break-after:auto;page-break-after:auto}#printbox img{max-width:100%;max-height:180mm;object-fit:contain}}
 @media (max-width:600px){#title{font-size:15px}.hide-s{display:none}}
+#find{position:fixed;z-index:11;left:50%;transform:translateX(-50%);top:calc(58px + env(safe-area-inset-top));width:min(520px,calc(100% - 16px));display:flex;align-items:center;gap:2px;padding:4px;background:var(--chrome);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);backdrop-filter:blur(10px)}#find[hidden]{display:none}
+#fq{flex:1;min-width:0;height:40px;border:0;background:var(--soft);border-radius:10px;padding:0 12px;font-size:16px;color:inherit}#fq:focus{outline:2px solid var(--acc);outline-offset:-2px}
+#fn{font-size:13px;color:var(--mute);min-width:64px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.finding #zoom{display:none}body.pres #find{display:none}
+@media (max-width:440px){#bFind{display:none}}
 @media (prefers-reduced-motion:reduce){#drawer{transition:none}#listen i{animation:none}}
 </style>
 </head>
@@ -180,12 +185,14 @@ body.pres header,body.pres #tools,body.pres #ctx,body.pres #zoom,body.pres #hint
   <input id="title" aria-label="노트 제목" value="">
   <button class="ib" id="bUndo" data-i="undo" aria-label="되돌리기" disabled></button>
   <button class="ib" id="bRedo" data-i="redo" aria-label="다시 하기" disabled></button>
+  <button class="ib" id="bFind" data-i="search" aria-label="노트·PDF 안에서 찾기 (Ctrl+F)" title="노트·PDF 안에서 찾기 (Ctrl+F)"></button>
   <button class="ib" id="bMic" data-i="mic" aria-label="음성 받아쓰기"></button>
   <button class="ib" id="bAI" data-i="ai" aria-label="AI 도우미"></button>
   <button class="ib" id="bPlay" data-i="play" aria-label="발표 시작"></button>
   <button class="ib" id="bMore" data-i="more" aria-label="더 보기"></button>
 </header>
 
+<div id="find" hidden role="search"><input id="fq" type="search" placeholder="PDF·노트 안에서 찾기" aria-label="찾을 단어" enterkeyhint="search"><span id="fn" aria-live="polite"></span><button class="ib" id="fPrev" data-i="up" aria-label="이전 결과"></button><button class="ib" id="fNext" data-i="down" aria-label="다음 결과"></button><button class="ib" id="fClose" data-i="close" aria-label="찾기 닫기"></button></div>
 <div id="zoom"><button class="ib" id="zm" data-i="minus" aria-label="축소"></button><button id="zv" aria-label="전체 보기">100%</button><button class="ib" id="zp" data-i="plus" aria-label="확대"></button></div>
 
 <nav id="tools" aria-label="도구">
@@ -273,6 +280,7 @@ body.pres header,body.pres #tools,body.pres #ctx,body.pres #zoom,body.pres #hint
 const $=s=>document.querySelector(s);
 const IC={menu:'M4 7h16M4 12h16M4 17h16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3',mic:'M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3',ai:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z',play:'M8 5v14l11-7z',more:'M5 12h.01M12 12h.01M19 12h.01',select:'M6 3l13 8-6 1.5L10 19z',hand:'M8 13V6a1.5 1.5 0 013 0v5M11 11V4.5a1.5 1.5 0 013 0V11M14 11V6a1.5 1.5 0 013 0v8a7 7 0 01-7 7h-.5a6 6 0 01-5-2.7L3.6 15.5a1.5 1.5 0 012.4-1.8L8 16',pen:'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',hl:'M9 15l-4 4h6l1.5-1.5M8.5 14.5L15 4l5 4-7.5 10z',eraser:'M8 20h12M4.5 15.5l9-9a2 2 0 012.8 0l3.2 3.2a2 2 0 010 2.8L13 19H8z',text:'M5 7V4h14v3M12 4v16M9 20h6',mind:'M9 12a3 3 0 106 0 3 3 0 10-6 0M15 11l3.5-4M15 13l3.5 4M9 12H4M18.5 5.5h2M18.5 18.5h2',rect:'M4 6h16v12H4z',ellipse:'M12 5c4.4 0 8 3.1 8 7s-3.6 7-8 7-8-3.1-8-7 3.6-7 8-7z',frame:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',copy:'M8 8h11v11H8zM5 16V5h11',speak:'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11',plus:'M12 5v14M5 12h14',minus:'M5 12h14',close:'M6 6l12 12M18 6L6 18',fit:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',note:'M6 3h9l4 4v14H6zM14 3v5h5',download:'M12 4v11M7 10l5 5 5-5M5 20h14',upload:'M12 16V5M7 9l5-5 5 5M5 20h14',print:'M7 9V4h10v5M6 18H4v-8h16v8h-2M7 14h10v6H7z',edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',up:'M12 19V5M6 11l6-6 6 6',help:'M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01M12 21a9 9 0 110-18 9 9 0 010 18z'};
 Object.assign(IC,{group:"M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M8 8h8v8H8z",grid:"M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16",link:"M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1",laser:"M12 12h.01M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1",camera:"M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z",video:"M3 7h12v10H3zM15 10.5l6-3v9l-6-3z",fold:"M7 10l5 5 5-5",rot:"M20 12a8 8 0 11-2.3-5.6M20 4v5h-5",flip:"M12 3v18M8 7l-5 5 5 5zM16 7l5 5-5 5z",crop:"M6 2v16h16M2 6h16v16",wave:"M4 12h1M8 8v8M12 5v14M16 8v8M20 11v2",branch:"M3 19c3.5-.5 5.5-3 7-6s3.5-5.5 7-6.5M17 6.5l3.5-1.5M14 9.5c1.5.5 3 1.5 4.5 3.5M3 19l.5-2.5"});
+Object.assign(IC,{search:'M10.5 4a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM15.5 15.5L20 20',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6'});
 const ico=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]||''}"/></svg>`;
 document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',ico(b.dataset.i)));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -331,7 +339,7 @@ const ser=()=>JSON.stringify(note.items,rep);
 
 /* ---------- render ---------- */
 function req(){if(!need){need=true;requestAnimationFrame(frame)}}
-function frame(){need=false;g.setTransform(1,0,0,1,0,0);if(!note){g.fillStyle=uiDark?'#16171a':'#ffffff';g.fillRect(0,0,cv.width,cv.height);return}const bgv=nbg();drawBG(g,pres&&bgv.p==='dots'?{c:bgv.c,p:'none'}:bgv,cam.x,cam.y,cam.z*DPR,cv.width,cv.height,DPR);scene(g,cam.x,cam.y,cam.z*DPR,W/cam.z,H/cam.z,{sel:!pres,noFrames:!!pres,z:cam.z});drawLaser();if(editing)placeEd();$('#hint').hidden=note.items.length>0||!!editing;if(laser.length||anyPlaying())req()}
+function frame(){need=false;g.setTransform(1,0,0,1,0,0);if(!note){g.fillStyle=uiDark?'#16171a':'#ffffff';g.fillRect(0,0,cv.width,cv.height);return}const bgv=nbg();drawBG(g,pres&&bgv.p==='dots'?{c:bgv.c,p:'none'}:bgv,cam.x,cam.y,cam.z*DPR,cv.width,cv.height,DPR);scene(g,cam.x,cam.y,cam.z*DPR,W/cam.z,H/cam.z,{sel:!pres,noFrames:!!pres,z:cam.z});drawFind();drawLaser();if(editing)placeEd();$('#hint').hidden=note.items.length>0||!!editing;if(laser.length||anyPlaying())req()}
 function grid(){let s=24;while(s*cam.z<14)s*=2;while(s*cam.z>56)s/=2;const z=cam.z*DPR,r=Math.max(1,1.2*DPR);g.fillStyle=dark?'#33363c':'#d3d7de';const i0=Math.floor(cam.x/s),j0=Math.floor(cam.y/s),ni=Math.ceil(W/cam.z/s)+1,nj=Math.ceil(H/cam.z/s)+1;for(let i=0;i<=ni;i++){const sx=((i0+i)*s-cam.x)*z-r/2;for(let j=0;j<=nj;j++)g.fillRect(sx,((j0+j)*s-cam.y)*z-r/2,r,r)}}
 function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function scene(c,cx,cy,sc,vw,vh,o={}){
@@ -374,12 +382,18 @@ const RS=['image','video','rect','ellipse','shape','frame','text'];
 
 /* ---------- media ---------- */
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
-function mediaImg(mid){if(mp.has(mid))return mp.get(mid);const p=(async()=>{let d=media.get(mid);if(!d){try{d=await IDB.mget(mid)}catch(e){}}if(!d&&cdb&&cuid){try{const s=await ucol().doc('m_'+mid).get();if(s.exists){const v=s.data();if(v.ck){let a='';for(let i=0;i<v.ck;i++){const q=await ucol().doc(`mc_${mid}_${i}`).get();if(!q.exists){a='';break}a+=q.data().s}d=a||null}else d=v.d;if(d)IDB.mput(mid,d).catch(()=>{})}}catch(e){}}if(!d){mp.delete(mid);miss.add(mid);return null}media.set(mid,d);try{const im=await loadImg(d);imgs.set(mid,im);req();return im}catch(e){return null}})();mp.set(mid,p);return p}
+function mediaImg(mid){if(mp.has(mid))return mp.get(mid);const p=(async()=>{let d=media.get(mid);if(!d){try{d=await IDB.mget(mid)}catch(e){}}if(!d){d=await cloudGetStr(mid);if(d)IDB.mput(mid,d).catch(()=>{})}if(!d){mp.delete(mid);miss.add(mid);return null}media.set(mid,d);try{const im=await loadImg(d);imgs.set(mid,im);req();return im}catch(e){return null}})();mp.set(mid,p);return p}
 function getImg(mid){const im=imgs.get(mid);if(im)return im;if(!mp.has(mid)&&!miss.has(mid))mediaImg(mid);return null}
 async function compress(src,o={}){const MX=o.max||1600,BUD=o.budget||240000,Q0=o.q||.85,QMIN=o.minQ||.6;const im=src instanceof HTMLCanvasElement?src:await loadImg(typeof src==='string'?src:URL.createObjectURL(src));let w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,s=Math.min(1,MX/Math.max(w,h)),q=Q0,d='';
   for(let t=0;t<8;t++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);if(d.length<BUD)break;if(q>QMIN+.001)q=Math.max(QMIN,q-.06);else s*=.85}
   return{d,w:w*s,h:h*s}}
-async function storeMedia(d){const mid=uid();media.set(mid,d);IDB.mput(mid,d).catch(()=>{});if(cdb&&cuid)cloud(async()=>{const CH=180000;if(d.length<=240000)return ucol().doc('m_'+mid).set({d});const n=Math.ceil(d.length/CH);for(let i=0;i<n;i++)await ucol().doc(`mc_${mid}_${i}`).set({s:d.slice(i*CH,(i+1)*CH)});await ucol().doc('m_'+mid).set({ck:n})});try{imgs.set(mid,await loadImg(d))}catch(e){}return mid}
+function cloudPutStr(k,d){if(!(cdb&&cuid))return;cloud(async()=>{const CH=180000;if(d.length<=240000)return ucol().doc('m_'+k).set({d});const n=Math.ceil(d.length/CH);for(let i=0;i<n;i++)await ucol().doc(`mc_${k}_${i}`).set({s:d.slice(i*CH,(i+1)*CH)});await ucol().doc('m_'+k).set({ck:n})})}
+async function cloudGetStr(k){if(!(cdb&&cuid))return null;try{const s=await ucol().doc('m_'+k).get();if(!s.exists)return null;const v=s.data();if(!v.ck)return v.d||null;let a='';for(let i=0;i<v.ck;i++){const q=await ucol().doc(`mc_${k}_${i}`).get();if(!q.exists)return null;a+=q.data().s}return a}catch(e){return null}}
+/* PDF page text: kept apart from the note so saving and undo stay light */
+const texts=new Map();
+async function storeText(str){const k=uid();texts.set(k,str);IDB.mput(k,str).catch(()=>{});cloudPutStr(k,str);return k}
+async function getText(k){if(texts.has(k))return texts.get(k);let d=null;try{d=await IDB.mget(k)}catch(e){}if(typeof d!=='string'){d=await cloudGetStr(k);if(d)IDB.mput(k,d).catch(()=>{})}if(typeof d==='string')texts.set(k,d);return typeof d==='string'?d:null}
+async function storeMedia(d){const mid=uid();media.set(mid,d);IDB.mput(mid,d).catch(()=>{});cloudPutStr(mid,d);try{imgs.set(mid,await loadImg(d))}catch(e){}return mid}
 async function imageItem(blob,at,maxW=480){const r=await compress(blob);const mid=await storeMedia(r.d);let w=r.w,h=r.h;const mw=Math.min(maxW,W*.7)/cam.z;if(w>mw){h=h*mw/w;w=mw}const c=at||viewC();return{id:uid(),type:'image',x:c.x-w/2,y:c.y-h/2,w,h,mid}}
 
 /* ---------- storage ---------- */
@@ -610,6 +624,7 @@ function flyTo(r,dur=850){const gp=parseFloat(getComputedStyle(document.document
 /* ---------- keyboard / paste / drop ---------- */
 addEventListener('keydown',e=>{
   if(!$('#pe').hidden||!$('#rec').hidden||!$('#modal').hidden||!$('#lk').hidden||!$('#doc').hidden)return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'&&!pres){e.preventDefault();openFind();return}
   if(e.target!==document.body&&e.target!==cv&&!e.target.closest?.('#tools,#ctx,header'))return;if(e.target.matches&&e.target.matches('input,textarea'))return;
   if(pres){if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();presGo(1)}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();presGo(-1)}else if(e.key==='Escape')endPres();else if(e.key.toLowerCase()==='l')presLaser();return}
   const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey,L=selItems(),one=L.length===1?L[0]:null;
@@ -638,9 +653,16 @@ async function importFiles(fs,at){if(editing)commitEdit();for(const f of fs){con
   else if(n.endsWith('.json'))await importJSON(await f.text());
   else importText(await f.text(),at)}catch(e){console.warn(e);toast(`${f.name}을(를) 가져오지 못했어요`)}}}
 async function importPdf(f){toast('PDF를 여는 중…');const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await loadScript(base+'pdf.min.js');await loadScript(base+'pdf.worker.min.js');const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';
-  const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const N=Math.min(doc.numPages,30);pre=ser();const c=viewC(),PW=620/cam.z;let y=c.y-200/cam.z;const made=[];
-  for(let i=1;i<=N;i++){toast(`PDF ${i} / ${N}쪽 가져오는 중…`);const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(2000/v0.width,2600/v0.height,6)});const cvs=document.createElement('canvas');cvs.width=v.width;cvs.height=v.height;const x=cvs.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cvs.width,cvs.height);await pg.render({canvasContext:x,viewport:v}).promise;const r=await compress(cvs,{max:2600,budget:1000000,q:.9,minQ:.78}),mid=await storeMedia(r.d),h=PW*v.height/v.width;cvs.width=cvs.height=0;const it={id:uid(),type:'image',x:c.x-PW/2,y,w:PW,h,mid};made.push(it);note.items.push(it);y+=h+30/cam.z}
-  commit();flyTo(padR(union(made.slice(0,1)),.04),600);toast(doc.numPages>30?`앞 30쪽을 가져왔어요 (전체 ${doc.numPages}쪽)`:`${N}쪽을 가져왔어요 · 펜으로 바로 필기하세요`)}
+  const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const N=doc.numPages,name=(f.name||'PDF').replace(/\.pdf$/i,'');
+  /* many pages → a little smaller per page so the device and cloud keep up */
+  const Q=N>150?{long:1800,wide:1400,budget:420000}:N>60?{long:2200,wide:1700,budget:650000}:{long:2600,wide:2000,budget:1000000};
+  pre=ser();const c=viewC(),PW=620/cam.z;let y=c.y-200/cam.z;const made=[];let words=0;
+  for(let i=1;i<=N;i++){toast(`PDF ${i} / ${N}쪽 가져오는 중…`);const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(Q.wide/v0.width,Q.long/v0.height,6)});const cvs=document.createElement('canvas');cvs.width=v.width;cvs.height=v.height;const x=cvs.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cvs.width,cvs.height);await pg.render({canvasContext:x,viewport:v}).promise;const r=await compress(cvs,{max:Q.long,budget:Q.budget,q:.9,minQ:.78}),mid=await storeMedia(r.d),h=PW*v.height/v.width;cvs.width=cvs.height=0;
+    const it={id:uid(),type:'image',x:c.x-PW/2,y,w:PW,h,mid,pdf:{n:name,p:i}};
+    try{const tc=await pg.getTextContent(),U=lib.Util,R=n=>Math.round(n*1e4)/1e4,S=[];for(const t of tc.items){if(typeof t.str!=='string')continue;if(!t.str.trim()&&!t.hasEOL)continue;const m=U.transform(v0.transform,t.transform),fh=Math.hypot(m[2],m[3])||Math.abs(t.height)||10,tw=Math.abs(t.width)*v0.scale;S.push([t.str,R(m[4]/v0.width),R((m[5]-fh)/v0.height),R(tw/v0.width),R(fh*1.2/v0.height),t.hasEOL?1:0]);words+=t.str.length}
+      if(S.length)it.tx=await storeText(JSON.stringify({pt:1,s:S}))}catch(e){console.warn(e)}
+    made.push(it);note.items.push(it);y+=h+30/cam.z;pg.cleanup&&pg.cleanup()}
+  commit();flyTo(padR(union(made.slice(0,1)),.04),600);toast(`${N}쪽을 가져왔어요 · `+(words?'돋보기로 PDF 안의 단어를 찾을 수 있어요':'펜으로 바로 필기하세요 (글자가 없는 스캔 PDF라 찾기는 안 돼요)'))}
 function parseOutline(t){const lines=t.replace(/\r/g,'').split('\n').filter(l=>l.trim());const isO=lines.filter(l=>/^\s*([-*+]|\d+[.)])\s+/.test(l)||/^#{1,6}\s/.test(l)).length;if(isO<2||isO<lines.length*.6)return null;
   const root={t:'',c:[]},stack=[{d:-1,n:root}];let hd=0;
   for(const l of lines){let d,txt;const h=l.match(/^(#{1,6})\s+(.*)/),b=l.match(/^(\s*)(?:[-*+]|\d+[.)])\s+(.*)/);if(h){d=h[1].length-1;hd=d+1;txt=h[2]}else if(b){d=hd+Math.floor(b[1].replace(/\t/g,'  ').length/2);txt=b[2]}else{d=hd;txt=l.trim()}
@@ -649,8 +671,8 @@ function parseOutline(t){const lines=t.replace(/\r/g,'').split('\n').filter(l=>l
 function importText(t,at){pre=ser();const tr=parseOutline(t);const c=at||viewC();if(tr){const made=placeTree(tr,c.x-150/cam.z,c.y,1/cam.z);sel=new Set([made[0].id]);commit();flyTo(padR(union(made)),600);return}
   const it={id:uid(),type:'text',x:c.x-210/cam.z,y:c.y-40/cam.z,w:420,text:t.slice(0,20000),size:18,color:'ink',sc:1/cam.z};note.items.push(it);sel=new Set([it.id]);commit()}
 async function importJSON(s){const d=JSON.parse(s);if(d.app!=='inknote'||!Array.isArray(d.notes))throw new Error('format');let first=null;
-  for(const n of d.notes){const map=new Map(),bl=new Map();for(const[k,v]of Object.entries(d.media||{})){if(typeof v!=='string')continue;if(v.startsWith('data:image/'))map.set(k,await storeMedia(v));else if(/^data:/.test(v)){const b=b64Blob(v),m=await storeBlob(b);map.set(k,m);bl.set(m,b)}}
-    const items=(n.items||[]).map(i=>{const o=['image','audio','video'].includes(i.type)?{...i,mid:map.get(i.mid)||i.mid}:{...i};if(Array.isArray(o.links))o.links=o.links.map(l=>{const q=l.mid&&map.get(l.mid)?{...l,mid:map.get(l.mid)}:{...l};if(Array.isArray(q.clips))q.clips=q.clips.map(c=>c.mid&&map.get(c.mid)?{...c,mid:map.get(c.mid)}:c);return q});return o});const nn={id:uid(),title:String(n.title||'가져온 노트'),updated:Date.now(),items,cam:n.cam||null,bg:n.bg&&typeof n.bg==='object'?{c:String(n.bg.c||'auto'),p:String(n.bg.p||'dots')}:undefined};notes.push(nn);IDB.put(plain(nn)).catch(()=>{});if(cdb&&cuid)cloud(()=>pushNote(nn));for(const i of items)if(bl.has(i.mid)&&!i.aid&&!i.ck)cloudAV(nn.id,i.id,i.mid,bl.get(i.mid));first=first||nn}
+  for(const n of d.notes){const map=new Map(),bl=new Map();for(const[k,v]of Object.entries(d.media||{})){if(typeof v!=='string')continue;if(v.startsWith('{"pt":'))map.set(k,await storeText(v));else if(v.startsWith('data:image/'))map.set(k,await storeMedia(v));else if(/^data:/.test(v)){const b=b64Blob(v),m=await storeBlob(b);map.set(k,m);bl.set(m,b)}}
+    const items=(n.items||[]).map(i=>{const o=['image','audio','video'].includes(i.type)?{...i,mid:map.get(i.mid)||i.mid}:{...i};if(o.tx)o.tx=map.get(o.tx)||o.tx;if(Array.isArray(o.links))o.links=o.links.map(l=>{const q=l.mid&&map.get(l.mid)?{...l,mid:map.get(l.mid)}:{...l};if(Array.isArray(q.clips))q.clips=q.clips.map(c=>c.mid&&map.get(c.mid)?{...c,mid:map.get(c.mid)}:c);return q});return o});const nn={id:uid(),title:String(n.title||'가져온 노트'),updated:Date.now(),items,cam:n.cam||null,bg:n.bg&&typeof n.bg==='object'?{c:String(n.bg.c||'auto'),p:String(n.bg.p||'dots')}:undefined};notes.push(nn);IDB.put(plain(nn)).catch(()=>{});if(cdb&&cuid)cloud(()=>pushNote(nn));for(const i of items)if(bl.has(i.mid)&&!i.aid&&!i.ck)cloudAV(nn.id,i.id,i.mid,bl.get(i.mid));first=first||nn}
   if(first){openNote(first);toast('노트를 가져왔어요')}}
 function placeTree(tr,ox,oy,S=1){const made=[];const mk=(n,parent,depth,color)=>{const it={id:uid(),type:'mind',text:String(n.t||'').slice(0,200),parent:parent?parent.id:null,color,sc:S};lay(it);made.push(it);it._kids=(Array.isArray(n.c)?n.c:[]).slice(0,14).map((k,i)=>mk(k,it,depth+1,depth===0?BR[i%BR.length]:color));return it};
   const root=mk(tr,null,0,'ink');const hg=it=>{const ks=it._kids,s=ks.length?ks.reduce((a,k)=>a+hg(k),0)+(ks.length-1)*16*S:0;return it._sh=Math.max(it.h,s)};
@@ -671,7 +693,7 @@ async function exportPDF(){if(!note.items.length)return toast('빈 노트예요'
     for(const r of regs){const land=r.w>=r.h,pw=land?297:210,ph=land?210:297;if(!doc)doc=new jsPDF({orientation:land?'l':'p',unit:'mm',format:'a4'});else doc.addPage('a4',land?'l':'p');const m=10,aw=pw-2*m,ah=ph-2*m,k=Math.min(aw/r.w,ah/r.h),iw=r.w*k,ih=r.h*k;const c=renderRegion(r,2600/Math.max(r.w,r.h));doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',m+(aw-iw)/2,m+(ah-ih)/2,iw,ih)}
     await save(fname('pdf'),doc.output('blob'));if(fo.length)toast(`프레임 ${fo.length}개를 한 쪽씩 담았어요 · PDF를 열어 인쇄하세요`)}catch(e){console.warn(e);toast('PDF를 만들지 못했어요')}}
 async function exportMD(){const o=outline();if(!o.length)return toast('글이나 마인드맵이 없어요');const md=`# ${note.title||'노트'}\n\n`+o.map(x=>x.d<0?x.t+'\n':x.d===0?`## ${x.t}`:'  '.repeat(x.d-1)+'- '+x.t).join('\n')+'\n';await save(fname('md'),md)}
-async function exportJSON(){await loadAllMedia();const m={};for(const i of note.items)if(i.type==='image'&&media.get(i.mid))m[i.mid]=media.get(i.mid);
+async function exportJSON(){await loadAllMedia();const m={};for(const i of note.items)if(i.type==='image'&&media.get(i.mid))m[i.mid]=media.get(i.mid);for(const i of note.items)if(i.tx){const t=await getText(i.tx);if(t)m[i.tx]=t}
   for(const i of note.items)for(const l of i.links||[])for(const cl of l.clips||[])if(cl.mid){try{const b=await IDB.mget(cl.mid);if(typeof b==='string')m[cl.mid]=b;else if(b instanceof Blob)m[cl.mid]=await blobData(b)}catch(e){}}
   for(const i of note.items)for(const l of i.links||[])if(l.mid){try{let b=await IDB.mget(l.mid);if(!b&&l.aid)b=await(await fetch('/_blob/'+l.aid)).blob();if(typeof b==='string')m[l.mid]=b;else if(b instanceof Blob)m[l.mid]=await blobData(b)}catch(e){}}
   for(const i of note.items)if(i.type==='audio'||i.type==='video'){try{await avURL(i);let b=await IDB.mget(i.mid);if(!(b instanceof Blob)&&i.aid)b=await(await fetch('/_blob/'+i.aid)).blob();if(b instanceof Blob)m[i.mid]=await blobData(b)}catch(e){}}await save(fname('json'),JSON.stringify({app:'inknote',v:1,notes:[plain(note)],media:m}))}
@@ -738,7 +760,7 @@ document.addEventListener('fullscreenchange',()=>{setTimeout(resize,50)});
 /* ---------- notes ---------- */
 const fmt=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString('ko-KR',{month:'long',day:'numeric'})};
 function newNote(silent){const d=new Date();const n={id:uid(),title:`${d.getMonth()+1}월 ${d.getDate()}일 노트`,updated:Date.now(),items:[],cam:null,bg:{...defBg}};notes.push(n);if(!silent){openNote(n);IDB.put(plain(n)).catch(()=>{});if(cdb&&cuid)cloud(()=>pushNote(n))}return n}
-function openNote(n){if(editing)commitEdit();if(pres)endPres();pauseAll();note=n;updDark();sel.clear();cam=n.cam?{...n.cam}:{x:-W/2,y:-H/2,z:1};$('#title').value=n.title||'';updUR();updCtx();renderList();updZoom();req();if(!n.cam&&n.items.length)setTimeout(fitAll,30);try{IDB.kput('last',n.id).catch(()=>{})}catch(e){}}
+function openNote(n){if(editing)commitEdit();if(typeof closeFind==='function'&&!$('#find').hidden)closeFind();if(pres)endPres();pauseAll();note=n;updDark();sel.clear();cam=n.cam?{...n.cam}:{x:-W/2,y:-H/2,z:1};$('#title').value=n.title||'';updUR();updCtx();renderList();updZoom();req();if(!n.cam&&n.items.length)setTimeout(fitAll,30);try{IDB.kput('last',n.id).catch(()=>{})}catch(e){}}
 function renderList(){const q=$('#q').value.trim().toLowerCase();const L=notes.slice().sort((a,b)=>b.updated-a.updated).filter(n=>!q||(n.title||'').toLowerCase().includes(q)||n.items.some(i=>(i.text||'').toLowerCase().includes(q)));
   $('#list').innerHTML=L.map(n=>`<li><button class="nb${n===note?' cur':''}" data-id="${esc(n.id)}"><span class="nt">${esc(n.title||'제목 없음')}</span><span class="nd">${fmt(n.updated)} · 항목 ${n.items.length}개</span></button><button class="ib" data-del="${esc(n.id)}" aria-label="${esc(n.title||'노트')} 삭제">${ico('trash')}</button></li>`).join('')||`<li class="empty">${q?'찾는 노트가 없어요':'노트가 없어요'}</li>`}
 $('#list').addEventListener('click',async e=>{const o=e.target.closest('[data-id]'),d=e.target.closest('[data-del]');
@@ -752,11 +774,35 @@ function drawer(o){$('#drawer').classList.toggle('open',o);$('#scrim').hidden=!o
 $('#bMenu').onclick=()=>drawer(true);$('#bClose').onclick=()=>drawer(false);$('#scrim').onclick=()=>drawer(false);
 $('#bNew').onclick=()=>{newNote();drawer(false)};
 
+/* ---------- find in note & PDF ---------- */
+let fHits=[],fCur=-1,fTimer=0,fSeq=0,fQ='';const pIdx=new Map();
+async function pageIndex(k){if(pIdx.has(k))return pIdx.get(k);const raw=await getText(k);let o=null;try{const d=JSON.parse(raw);let t='';const st=[];for(const r of d.s){st.push(t.length);t+=r[0];if(r[5])t+=' '}o={t:t.toLowerCase(),st,s:d.s}}catch(e){}pIdx.set(k,o);return o}
+function pageRects(it,P,a,b){const out=[];for(let j=0;j<P.s.length;j++){const r=P.s[j],s0=P.st[j],L=r[0].length;if(s0>=b||s0+L<=a||!L)continue;const u=Math.max(a,s0)-s0,v=Math.min(b,s0+L)-s0;const n={x:it.x+(r[1]+r[3]*u/L)*it.w,y:it.y+r[2]*it.h,w:Math.max(r[3]*(v-u)/L*it.w,2/cam.z),h:r[4]*it.h},o=out[out.length-1];if(o&&Math.abs(o.y-n.y)<n.h*.5&&n.x>=o.x-n.h*.2&&n.x<=o.x+o.w+n.h*.6){const R=Math.max(o.x+o.w,n.x+n.w),B=Math.max(o.y+o.h,n.y+n.h);o.y=Math.min(o.y,n.y);o.w=R-o.x;o.h=B-o.y}else out.push(n)}return out}
+async function runFind(){const q=$('#fq').value.trim().toLowerCase(),my=++fSeq;fQ=q;fHits=[];fCur=-1;if(!q||!note){$('#fn').textContent='';req();return}
+  $('#fn').textContent='찾는 중…';const L=note.items.slice().sort((p,r)=>(p.y-r.y)||(p.x-r.x)),hits=[];let pdfs=0;
+  for(const it of L){if(it.type==='image'&&it.tx){pdfs++;const P=await pageIndex(it.tx);if(my!==fSeq)return;if(!P)continue;let i=P.t.indexOf(q);while(i>=0&&hits.length<2000){const rs=pageRects(it,P,i,i+q.length);if(rs.length)hits.push({it,rs});i=P.t.indexOf(q,i+Math.max(1,q.length))}}
+    else if((it.text||'').toLowerCase().includes(q)){const r=bb(it);hits.push({it,rs:[{x:r.x,y:r.y,w:r.w,h:r.h}],box:1})}}
+  if(my!==fSeq)return;fHits=hits;if(!hits.length){$('#fn').textContent='없음';req();if(!pdfs&&note.items.some(i=>i.pdf||i.type==='image'))toast('예전에 가져온 PDF는 글자 정보가 없어요 · 다시 가져오면 찾을 수 있어요');return}
+  /* start from the first hit at or after what is on screen */
+  const top=cam.y+60/cam.z;let k=hits.findIndex(h=>h.rs[0].y>=top);fGo(k<0?0:k)}
+function fGo(i){if(!fHits.length)return;fCur=(i+fHits.length)%fHits.length;const h=fHits[fCur],r=h.rs[0];$('#fn').textContent=`${fCur+1} / ${fHits.length}`;
+  if(h.box)flyTo(padR(r,.3),500);else{const w=W<600?h.it.w:Math.min(h.it.w,Math.max(r.w*6,h.it.w*.6)),hh=w*Math.min(.9,Math.max(.4,(H-150)/W*.6));flyTo({x:Math.min(Math.max(r.x+r.w/2-w/2,h.it.x),h.it.x+h.it.w-w),y:r.y+r.h/2-hh/2,w,h:hh},500)}req()}
+function drawFind(){if(!fHits.length||pres)return;const z=cam.z*DPR,x0=cam.x,y0=cam.y,vw=W/cam.z,vh=H/cam.z;g.save();g.setTransform(1,0,0,1,0,0);
+  for(let i=0;i<fHits.length;i++){const cur=i===fCur;for(const r of fHits[i].rs){if(r.x>x0+vw||r.y>y0+vh||r.x+r.w<x0||r.y+r.h<y0)continue;const X1=(r.x-x0)*z,Y1=(r.y-y0)*z,w=r.w*z,h=r.h*z;
+    if(fHits[i].box){g.strokeStyle=cur?'#ff7a00':'rgba(255,170,0,.7)';g.lineWidth=(cur?3:2)*DPR;g.strokeRect(X1-3*DPR,Y1-3*DPR,w+6*DPR,h+6*DPR)}
+    else{g.fillStyle=cur?'rgba(255,122,0,.42)':'rgba(255,214,0,.38)';g.fillRect(X1,Y1,w,h);if(cur){g.strokeStyle='#ff7a00';g.lineWidth=2*DPR;g.strokeRect(X1-DPR,Y1-DPR,w+2*DPR,h+2*DPR)}}}}
+  g.restore()}
+function openFind(){hidePops();const f=$('#find');f.hidden=false;document.body.classList.add('finding');const q=$('#fq');q.focus();q.select();if(q.value.trim()&&!fHits.length)runFind()}
+function closeFind(){$('#find').hidden=true;document.body.classList.remove('finding');fSeq++;fQ='';fHits=[];fCur=-1;req();if(document.activeElement===$('#fq'))$('#fq').blur()}
+$('#bFind').onclick=openFind;$('#fClose').onclick=closeFind;$('#fPrev').onclick=()=>fGo(fCur-1);$('#fNext').onclick=()=>fGo(fCur+1);
+$('#fq').addEventListener('input',()=>{clearTimeout(fTimer);fTimer=setTimeout(runFind,250)});
+$('#fq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(fTimer);if(fHits.length&&$('#fq').value.trim().toLowerCase()===fQ)fGo(fCur+(e.shiftKey?-1:1));else runFind()}else if(e.key==='Escape'){e.preventDefault();closeFind()}});
+
 /* ---------- menu / modal / toast ---------- */
-const MENU=[['new','plus','새 노트'],['import','upload','가져오기 (이미지·PDF·텍스트·백업 파일)'],['fit','fit','전체 보기'],['bg','grid','배경 바꾸기'],['print','print','인쇄'],['png','image','이미지(PNG)로 저장'],['pdf','note','PDF로 저장'],['md','note','글·마인드맵을 텍스트(.md)로'],['json','download','이 노트 파일(.json)로 저장'],['backup','download','모든 노트 백업'],['read','speak','노트 전체 읽어주기'],['peek','note','메모 미리보기 켜기·끄기'],['ai','ai','AI 설정 (API 키)'],['help','help','사용법과 단축키']];
+const MENU=[['find','search','노트·PDF 안에서 찾기'],['new','plus','새 노트'],['import','upload','가져오기 (이미지·PDF·텍스트·백업 파일)'],['fit','fit','전체 보기'],['bg','grid','배경 바꾸기'],['print','print','인쇄'],['png','image','이미지(PNG)로 저장'],['pdf','note','PDF로 저장'],['md','note','글·마인드맵을 텍스트(.md)로'],['json','download','이 노트 파일(.json)로 저장'],['backup','download','모든 노트 백업'],['read','speak','노트 전체 읽어주기'],['peek','note','메모 미리보기 켜기·끄기'],['ai','ai','AI 설정 (API 키)'],['help','help','사용법과 단축키']];
 $('#menu').innerHTML=MENU.map(([a,i,t])=>`<button class="tb" role="menuitem" data-m="${a}">${ico(i)}${t}</button>`).join('');
 $('#bMore').onclick=e=>{e.stopPropagation();const m=$('#menu');m.hidden=!m.hidden};
-$('#menu').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;hidePops();({new:()=>newNote(),import:()=>$('#file').click(),fit:fitAll,bg:openBgPop,peek:togglePeek,png:exportPNG,pdf:exportPDF,md:exportMD,json:exportJSON,print:printNote,backup:exportAll,ai:aiSettings,read:()=>speak(outline().map(o=>o.t).join('\n')),help})[b.dataset.m]()});
+$('#menu').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;hidePops();({find:openFind,new:()=>newNote(),import:()=>$('#file').click(),fit:fitAll,bg:openBgPop,peek:togglePeek,png:exportPNG,pdf:exportPDF,md:exportMD,json:exportJSON,print:printNote,backup:exportAll,ai:aiSettings,read:()=>speak(outline().map(o=>o.t).join('\n')),help})[b.dataset.m]()});
 function hidePops(){$('#menu').hidden=true;$('#addmenu').hidden=true;$('#palpop').hidden=true;$('#brushpop').hidden=true;$('#shapepop').hidden=true}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menu,#bMore'))$('#menu').hidden=true;if(!e.target.closest('#addmenu,#bImg'))$('#addmenu').hidden=true;if(!e.target.closest('#palpop,#bMoreC'))$('#palpop').hidden=true;if(!e.target.closest('#brushpop,[data-t=pen]'))$('#brushpop').hidden=true;if(!e.target.closest('#shapepop,[data-t=shape],[data-a=shpk]'))$('#shapepop').hidden=true});
 let tT=0;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{el.hidden=true},2600)}
@@ -788,6 +834,7 @@ function help(){modal({title:'사용법',cancel:null,ok:'알겠어요',html:`<dl
 <dt>음성</dt><dd>마이크로 받아쓰기(선택한 글에 이어 쓰기) · 읽기 버튼으로 읽어주기</dd>
 <dt>AI</dt><dd>⋯ 메뉴의 AI 설정에 내 Anthropic API 키를 넣으면 켜져요 · 말한 내용을 마인드맵으로, 요약, 질문, 가지 확장, 손글씨 인식</dd>
 <dt>가져오기</dt><dd>이미지·PDF(쪽마다 필기 가능)·텍스트·마크다운 개요 · 붙여넣기와 끌어놓기도 돼요</dd>
+<dt>찾기</dt><dd>돋보기 또는 Ctrl+F · PDF 안의 단어와 노트의 글을 찾아 그 자리로 이동해요 · Enter 다음, Shift+Enter 이전</dd>
 <dt>인쇄</dt><dd>⋯ 메뉴의 인쇄 · 프레임이 있으면 프레임마다 한 쪽</dd>
 <dt>저장</dt><dd>이 기기 브라우저에 자동 저장돼요 · 다른 기기로 옮기거나 지켜 두려면 모든 노트 백업 → 가져오기 · 홈 화면에 추가하면 앱처럼 열리고 인터넷 없이도 써요</dd>
 <dt>단축키</dt><dd>V 선택 · H 이동 · P 펜 · Y 형광펜 · E 지우개 · T 글 · M 마인드맵 · R 사각형 · O 원 · F 프레임 · L 레이저 · Ctrl+Z/Y</dd></dl>`})}
@@ -1203,7 +1250,7 @@ async function printNote(){if(!note.items.length)return toast('빈 노트예요'
   document.body.appendChild(box);await Promise.all([...box.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));
   const done=()=>{box.remove();removeEventListener('afterprint',done)};addEventListener('afterprint',done);setTimeout(()=>window.print(),50)}
 async function exportAll(){toast('백업 파일을 만드는 중…');const m={};for(const n of notes)for(const i of n.items){for(const l of i.links||[])for(const cl of l.clips||[])if(cl.mid){try{const b=await IDB.mget(cl.mid);if(typeof b==='string')m[cl.mid]=b;else if(b instanceof Blob)m[cl.mid]=await blobData(b)}catch(e){}}for(const l of i.links||[])if(l.mid){try{let b=await IDB.mget(l.mid);if(typeof b==='string')m[l.mid]=b;else if(b instanceof Blob)m[l.mid]=await blobData(b)}catch(e){}}try{
-    if(i.type==='image'){if(!media.get(i.mid))await mediaImg(i.mid);if(media.get(i.mid))m[i.mid]=media.get(i.mid)}
+    if(i.type==='image'){if(!media.get(i.mid))await mediaImg(i.mid);if(media.get(i.mid))m[i.mid]=media.get(i.mid);if(i.tx){const t=await getText(i.tx);if(t)m[i.tx]=t}}
     else if(i.type==='audio'||i.type==='video'){const b=await IDB.mget(i.mid);if(b instanceof Blob)m[i.mid]=await blobData(b)}}catch(e){}}
   const d=new Date();await save(`잉크노트 백업 ${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.json`,JSON.stringify({app:'inknote',v:1,notes:notes.filter(n=>n.items.length||!n.sample).map(plain),media:m}))}
 
