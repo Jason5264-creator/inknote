@@ -171,7 +171,9 @@ body.pres header,body.pres #tools,body.pres #ctx,body.pres #zoom,body.pres #hint
 #fq{flex:1;min-width:0;height:40px;border:0;background:var(--soft);border-radius:10px;padding:0 12px;font-size:16px;color:inherit}#fq:focus{outline:2px solid var(--acc);outline-offset:-2px}
 #fn{font-size:13px;color:var(--mute);min-width:64px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 body.finding #zoom{display:none}body.pres #find{display:none}
-@media (max-width:440px){#bFind{display:none}}
+@media (min-width:381px){#menu .nar{display:none}}
+@media (max-width:440px){#bFind{display:none}header .ib{width:40px}#title{min-width:0;padding:0 4px}}
+@media (max-width:380px){#bAI,#bPlay{display:none}}
 @media (prefers-reduced-motion:reduce){#drawer{transition:none}#listen i{animation:none}}
 </style>
 </head>
@@ -799,10 +801,10 @@ $('#fq').addEventListener('input',()=>{clearTimeout(fTimer);fTimer=setTimeout(ru
 $('#fq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(fTimer);if(fHits.length&&$('#fq').value.trim().toLowerCase()===fQ)fGo(fCur+(e.shiftKey?-1:1));else runFind()}else if(e.key==='Escape'){e.preventDefault();closeFind()}});
 
 /* ---------- menu / modal / toast ---------- */
-const MENU=[['find','search','노트·PDF 안에서 찾기'],['new','plus','새 노트'],['import','upload','가져오기 (이미지·PDF·텍스트·백업 파일)'],['fit','fit','전체 보기'],['bg','grid','배경 바꾸기'],['print','print','인쇄'],['png','image','이미지(PNG)로 저장'],['pdf','note','PDF로 저장'],['md','note','글·마인드맵을 텍스트(.md)로'],['json','download','이 노트 파일(.json)로 저장'],['backup','download','모든 노트 백업'],['read','speak','노트 전체 읽어주기'],['peek','note','메모 미리보기 켜기·끄기'],['ai','ai','AI 설정 (API 키)'],['help','help','사용법과 단축키']];
-$('#menu').innerHTML=MENU.map(([a,i,t])=>`<button class="tb" role="menuitem" data-m="${a}">${ico(i)}${t}</button>`).join('');
+const MENU=[['aiopen','ai','AI 도우미',1],['play','play','발표 시작',1],['find','search','노트·PDF 안에서 찾기'],['new','plus','새 노트'],['import','upload','가져오기 (이미지·PDF·텍스트·백업 파일)'],['fit','fit','전체 보기'],['bg','grid','배경 바꾸기'],['print','print','인쇄'],['png','image','이미지(PNG)로 저장'],['pdf','note','PDF로 저장'],['md','note','글·마인드맵을 텍스트(.md)로'],['json','download','이 노트 파일(.json)로 저장'],['backup','download','모든 노트 백업'],['read','speak','노트 전체 읽어주기'],['peek','note','메모 미리보기 켜기·끄기'],['ai','ai','AI 설정 (API 키)'],['help','help','사용법과 단축키']];
+$('#menu').innerHTML=MENU.map(([a,i,t,n])=>`<button class="tb${n?' nar':''}" role="menuitem" data-m="${a}">${ico(i)}${t}</button>`).join('');
 $('#bMore').onclick=e=>{e.stopPropagation();const m=$('#menu');m.hidden=!m.hidden};
-$('#menu').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;hidePops();({find:openFind,new:()=>newNote(),import:()=>$('#file').click(),fit:fitAll,bg:openBgPop,peek:togglePeek,png:exportPNG,pdf:exportPDF,md:exportMD,json:exportJSON,print:printNote,backup:exportAll,ai:aiSettings,read:()=>speak(outline().map(o=>o.t).join('\n')),help})[b.dataset.m]()});
+$('#menu').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;hidePops();({aiopen:()=>$('#bAI').click(),play:()=>$('#bPlay').click(),find:openFind,new:()=>newNote(),import:()=>$('#file').click(),fit:fitAll,bg:openBgPop,peek:togglePeek,png:exportPNG,pdf:exportPDF,md:exportMD,json:exportJSON,print:printNote,backup:exportAll,ai:aiSettings,read:()=>speak(outline().map(o=>o.t).join('\n')),help})[b.dataset.m]()});
 function hidePops(){$('#menu').hidden=true;$('#addmenu').hidden=true;$('#palpop').hidden=true;$('#brushpop').hidden=true;$('#shapepop').hidden=true}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menu,#bMore'))$('#menu').hidden=true;if(!e.target.closest('#addmenu,#bImg'))$('#addmenu').hidden=true;if(!e.target.closest('#palpop,#bMoreC'))$('#palpop').hidden=true;if(!e.target.closest('#brushpop,[data-t=pen]'))$('#brushpop').hidden=true;if(!e.target.closest('#shapepop,[data-t=shape],[data-a=shpk]'))$('#shapepop').hidden=true});
 let tT=0;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{el.hidden=true},2600)}
