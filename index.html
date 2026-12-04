@@ -181,7 +181,6 @@ body.finding #zoom{display:none}body.pres #find{display:none}
 @media (min-width:381px){#menu .nar{display:none}}
 @media (max-width:440px){#bFind{display:none}header .ib{width:40px}#title{min-width:0;padding:0 4px}}
 @media (max-width:380px){#bAI,#bPlay{display:none}}
-#sharepop{right:8px;top:calc(56px + env(safe-area-inset-top))}
 #rmenu{min-width:220px;max-height:calc(100% - 16px);padding:4px}#rmenu .tb{justify-content:flex-start;height:38px;font-size:14px;gap:10px;padding:0 10px;border-radius:8px}#rmenu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}#rmenu .kb{margin-left:auto;color:var(--mute);font-size:12px;padding-left:16px}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}.fgrid button{height:44px;border:1px solid var(--line);background:var(--soft);border-radius:10px;font-size:18px;color:inherit}.fgrid button.on{border-color:var(--acc);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .trow{display:flex;align-items:center;gap:6px}.trow input[type=range]{flex:1;min-width:0}.trow output{min-width:42px;text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--mute)}.trow .chip{height:34px;padding:0 10px}
@@ -250,7 +249,6 @@ body.finding #zoom{display:none}body.pres #find{display:none}
 <div id="shapepop" class="pop" hidden aria-label="도형 모양"></div>
 <div id="txpop" class="pop" hidden aria-label="글자 모양"></div>
 <div id="rmenu" class="pop" hidden role="menu" aria-label="오른쪽 클릭 메뉴"></div>
-<div id="sharepop" class="pop" hidden role="menu" aria-label="구글 드라이브·공유로 보내기"><div class="bsec" style="padding:4px 8px">구글 드라이브·공유로 보내기</div><button class="tb" data-sh="json">이 노트 (.json · 잉크 노트로 다시 열 수 있어요)</button><button class="tb" data-sh="backup">모든 노트 백업 (.json)</button><button class="tb" data-sh="pdf">PDF</button><button class="tb" data-sh="png">이미지 (PNG)</button></div>
 <div id="palpop" class="pop" hidden aria-label="색 고르기"><div id="palg"></div><div class="prow"><label class="tb" id="cpickL">직접 고르기<input type="color" id="cpick" value="#2456d6" aria-label="직접 색 고르기"></label></div><div class="prow" id="recent"></div></div>
 
 <section id="aisheet" hidden aria-label="AI 도우미">
@@ -756,16 +754,8 @@ async function loadAllMedia(){await Promise.all(note.items.filter(i=>i.type==='i
 function renderRegion(r,s,plainBg){const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(r.w*s));c.height=Math.max(1,Math.ceil(r.h*s));const x=c.getContext('2d'),b=nbg(),dk=!plainBg&&bgDarkOf(b),sd=dark;if(plainBg){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);dark=false}else drawBG(x,b.p==='dots'?{c:b.c,p:'none'}:b,r.x,r.y,s,c.width,c.height,Math.max(1,c.width/1400));const was=editing;editing=null;scene(x,r.x,r.y,s,r.w,r.h,{print:!dk,noFrames:true,exp:true});editing=was;dark=sd;return c}
 const fname=ext=>`${(note.title||'노트').replace(/[\\/:*?"<>|]+/g,' ').trim()||'노트'}.${ext}`;
 const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
-let shareNext=false;
 const MIME={json:'application/json',md:'text/markdown',txt:'text/plain',pdf:'application/pdf',png:'image/png'};
-async function shareFile(filename,data){const ext=filename.split('.').pop(),ty=MIME[ext]||'application/octet-stream';let f=new File([data instanceof Blob?data:new Blob([data],{type:ty})],filename,{type:ty});
-  /* Chrome on Android only shares certain file types; .json is not one, so a note goes as .txt (Ink Note still opens it) */
-  if(ext==='json'&&!(navigator.canShare&&navigator.canShare({files:[f]}))){const t=new File([f],filename.replace(/\.json$/i,'.inknote.txt'),{type:'text/plain'});if(navigator.canShare&&navigator.canShare({files:[t]})){f=t;filename=t.name}}
-  const desk=matchMedia('(pointer:fine)').matches&&!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-  if(desk||!(navigator.canShare&&navigator.canShare({files:[f]}))){await dl.save({filename,data:f});const go=await modal({title:'파일을 저장했어요',body:`이 기기에서는 공유 창을 쓸 수 없어서 "${filename}"을(를) 다운로드 폴더에 저장했어요. 구글 드라이브를 열어 이 파일을 올려 주세요.`,ok:'구글 드라이브 열기',cancel:'닫기'});if(go)window.open('https://drive.google.com/drive/my-drive','_blank','noopener');return true}
-  const go=await modal({title:'준비됐어요',body:`"${filename}" (${f.size<1048576?Math.max(1,Math.round(f.size/1024))+'KB':(f.size/1048576).toFixed(1)+'MB'}) · 다음 화면에서 "Drive에 저장"을 고르면 저장할 폴더도 고를 수 있어요.`,ok:'드라이브로 보내기'});if(!go)return true;
-  try{await navigator.share({files:[f],title:filename});toast('보냈어요')}catch(e){if(e&&e.name==='AbortError')return true;toast('공유하지 못했어요 · 대신 기기에 저장할게요');return false}return true}
-async function save(filename,data,previewURL){if(shareNext){shareNext=false;if(await shareFile(filename,data))return;toast('이 기기에서는 공유 창을 쓸 수 없어 파일로 저장해요 · drive.google.com에 올려 주세요')}
+async function save(filename,data,previewURL){
   if(saveHandle){const h=saveHandle;saveHandle=null;try{const ext=filename.split('.').pop(),b=data instanceof Blob?data:new Blob([data],{type:(MIME[ext]||'text/plain')+';charset=utf-8'}),w=await h.createWritable();await w.write(b);await w.close();toast(`저장했어요 · ${h.name}`);return}catch(e){console.warn(e);toast('고른 위치에 쓰지 못해서 다운로드 폴더에 저장해요')}}
   if(dl){try{await dl.save({filename,data});toast('저장했어요');return}catch(e){if(e&&e.code==='declined')return;if(e&&e.code==='rate_limited'){toast('잠시 후 다시 눌러 주세요');return}}}
   if(previewURL){modal({title:'이미지를 길게 눌러 저장하세요',html:`<img src="${previewURL}" alt="노트 이미지">`,cancel:null,ok:'닫기'});return}
@@ -789,8 +779,6 @@ const SAVEX={png:{n:()=>fname('png'),run:()=>exportPNG(),ok:()=>note.items.lengt
 async function exportVia(k){const x=SAVEX[k];if(!x.ok())return x.run();saveHandle=null;
   if(canPick()){const name=x.n(),ext=name.split('.').pop();try{saveHandle=await window.showSaveFilePicker({id:'inknote-save',suggestedName:name,types:[{description:x.d,accept:{[MIME[ext]||'application/octet-stream']:['.'+ext]}}]})}catch(e){if(e&&e.name==='AbortError')return;console.warn(e);saveHandle=null}}
   try{await x.run()}finally{saveHandle=null}}
-$('#sharepop').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;$('#sharepop').hidden=true;shareNext=true;const k=b.dataset.sh;toast('파일을 준비하는 중…');
-  ({json:exportJSON,backup:exportAll,pdf:exportPDF,png:exportPNG})[k]().catch(()=>{}).finally(()=>{shareNext=false})});
 /* open .json files: desktop file handler (double-click) and Android share target */
 async function openLaunched(files){if(!files.length)return;await importFiles(files)}
 function wireLaunch(){try{if('launchQueue'in window)launchQueue.setConsumer(async p=>{if(!p.files||!p.files.length)return;const fs=[];for(const h of p.files){try{fs.push(await h.getFile())}catch(e){}}openLaunched(fs)})}catch(e){}
@@ -870,7 +858,7 @@ $('#title').addEventListener('input',()=>{if(!note)return;note.title=$('#title')
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')$('#title').blur()});
 function drawer(o){$('#drawer').classList.toggle('open',o);$('#scrim').hidden=!o;if(o){renderList();status();checkVer()}}
 /* ---------- app version / refresh ---------- */
-const APPV='2026.12.04-3';
+const APPV='2026.12.04-4';
 $('#ver').textContent='버전 '+APPV;
 let verChecked=0;
 async function latestV(){const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)throw new Error('http');const m=(await r.text()).match(/const APPV='([^']+)'/);return m?m[1]:null}
@@ -910,12 +898,12 @@ $('#fq').addEventListener('input',()=>{clearTimeout(fTimer);fTimer=setTimeout(ru
 $('#fq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(fTimer);if(fHits.length&&$('#fq').value.trim().toLowerCase()===fQ)fGo(fCur+(e.shiftKey?-1:1));else runFind()}else if(e.key==='Escape'){e.preventDefault();closeFind()}});
 
 /* ---------- menu / modal / toast ---------- */
-const MENU=[['aiopen','ai','AI 도우미',1],['play','play','발표 시작',1],['find','search','노트·PDF 안에서 찾기'],['new','plus','새 노트'],['import','upload','가져오기 (이미지·PDF·텍스트·백업 파일)'],['drive','share','구글 드라이브·공유로 보내기'],['fit','fit','전체 보기'],['bg','grid','배경 바꾸기'],['print','print','인쇄'],['png','image','이미지(PNG)로 저장 (위치 선택)'],['pdf','note','PDF로 저장 (위치 선택)'],['md','note','글·마인드맵을 텍스트(.md)로'],['json','download','이 노트 파일(.json)로 저장 (위치 선택)'],['backup','download','모든 노트 백업 (위치 선택)'],['read','speak','노트 전체 읽어주기'],['peek','note','메모 미리보기 켜기·끄기'],['ai','ai','AI 설정 (API 키)'],['help','help','사용법과 단축키']];
+const MENU=[['aiopen','ai','AI 도우미',1],['play','play','발표 시작',1],['find','search','노트·PDF 안에서 찾기'],['new','plus','새 노트'],['import','upload','가져오기 (이미지·PDF·텍스트·백업 파일)'],['fit','fit','전체 보기'],['bg','grid','배경 바꾸기'],['print','print','인쇄'],['png','image','이미지(PNG)로 저장 (위치 선택)'],['pdf','note','PDF로 저장 (위치 선택)'],['md','note','글·마인드맵을 텍스트(.md)로'],['json','download','이 노트 파일(.json)로 저장 (위치 선택)'],['backup','download','모든 노트 백업 (위치 선택)'],['read','speak','노트 전체 읽어주기'],['peek','note','메모 미리보기 켜기·끄기'],['ai','ai','AI 설정 (API 키)'],['help','help','사용법과 단축키']];
 $('#menu').innerHTML=MENU.map(([a,i,t,n])=>`<button class="tb${n?' nar':''}" role="menuitem" data-m="${a}">${ico(i)}${t}</button>`).join('');
 $('#bMore').onclick=e=>{e.stopPropagation();const m=$('#menu');m.hidden=!m.hidden};
-$('#menu').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;hidePops();({drive:()=>{hidePops();setTimeout(()=>{$('#sharepop').hidden=false},0)},aiopen:()=>$('#bAI').click(),play:()=>$('#bPlay').click(),find:openFind,new:()=>newNote(),import:()=>$('#file').click(),fit:fitAll,bg:openBgPop,peek:togglePeek,png:()=>exportVia('png'),pdf:()=>exportVia('pdf'),md:()=>exportVia('md'),json:()=>exportVia('json'),print:printNote,backup:()=>exportVia('backup'),ai:aiSettings,read:()=>speak(outline().map(o=>o.t).join('\n')),help})[b.dataset.m]()});
-function hidePops(){$('#sharepop').hidden=true;$('#rmenu').hidden=true;$('#txpop').hidden=true;$('#menu').hidden=true;$('#addmenu').hidden=true;$('#palpop').hidden=true;$('#brushpop').hidden=true;$('#shapepop').hidden=true}
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sharepop,#menu'))$('#sharepop').hidden=true;if(!e.target.closest('#rmenu'))$('#rmenu').hidden=true;if(!e.target.closest('#txpop,[data-a=txlook],#rmenu'))$('#txpop').hidden=true;if(!e.target.closest('#menu,#bMore'))$('#menu').hidden=true;if(!e.target.closest('#addmenu,#bImg'))$('#addmenu').hidden=true;if(!e.target.closest('#palpop,#bMoreC'))$('#palpop').hidden=true;if(!e.target.closest('#brushpop,[data-t=pen]'))$('#brushpop').hidden=true;if(!e.target.closest('#shapepop,[data-t=shape],[data-a=shpk]'))$('#shapepop').hidden=true});
+$('#menu').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;hidePops();({aiopen:()=>$('#bAI').click(),play:()=>$('#bPlay').click(),find:openFind,new:()=>newNote(),import:()=>$('#file').click(),fit:fitAll,bg:openBgPop,peek:togglePeek,png:()=>exportVia('png'),pdf:()=>exportVia('pdf'),md:()=>exportVia('md'),json:()=>exportVia('json'),print:printNote,backup:()=>exportVia('backup'),ai:aiSettings,read:()=>speak(outline().map(o=>o.t).join('\n')),help})[b.dataset.m]()});
+function hidePops(){$('#rmenu').hidden=true;$('#txpop').hidden=true;$('#menu').hidden=true;$('#addmenu').hidden=true;$('#palpop').hidden=true;$('#brushpop').hidden=true;$('#shapepop').hidden=true}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#rmenu'))$('#rmenu').hidden=true;if(!e.target.closest('#txpop,[data-a=txlook],#rmenu'))$('#txpop').hidden=true;if(!e.target.closest('#menu,#bMore'))$('#menu').hidden=true;if(!e.target.closest('#addmenu,#bImg'))$('#addmenu').hidden=true;if(!e.target.closest('#palpop,#bMoreC'))$('#palpop').hidden=true;if(!e.target.closest('#brushpop,[data-t=pen]'))$('#brushpop').hidden=true;if(!e.target.closest('#shapepop,[data-t=shape],[data-a=shpk]'))$('#shapepop').hidden=true});
 let tT=0;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{el.hidden=true},2600)}
 function modal({title,body='',input=null,ok='확인',cancel='취소',danger=false,html=''}){return new Promise(res=>{const m=$('#modal');
   m.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h3></h3><p></p>${html}${input!==null?'<input id="mi" type="text">':''}<div class="mr">${cancel?'<button class="tb" data-r="0"></button>':''}<button class="tb pri${danger?' dan':''}" data-r="1"></button></div></div>`;
@@ -947,7 +935,7 @@ function help(){modal({title:'사용법',cancel:null,ok:'알겠어요',html:`<dl
 <dt>가져오기</dt><dd>이미지·PDF(쪽마다 필기 가능)·텍스트·마크다운 개요 · 붙여넣기와 끌어놓기도 돼요</dd>
 <dt>찾기</dt><dd>돋보기 또는 Ctrl+F · PDF 안의 단어와 노트의 글을 찾아 그 자리로 이동해요 · Enter 다음, Shift+Enter 이전</dd>
 <dt>저장 위치</dt><dd>⋯ → '…로 저장 (위치 선택)'을 누르면 저장할 폴더와 이름을 골라요 · 안드로이드는 그 창에서 구글 드라이브 폴더도 고를 수 있어요</dd>
-<dt>구글 드라이브</dt><dd>⋯ → 구글 드라이브·공유로 보내기 → 공유 창에서 'Drive에 저장'(폴더 선택 가능) · 폰에서는 노트가 .inknote.txt로 올라가도 잉크 노트로 열려요 · 데스크톱은 .json 파일을 더블클릭하면 잉크 노트로 열려요 · 안드로이드는 파일·드라이브 앱에서 '공유 → 잉크 노트'</dd>
+<dt>파일로 열기</dt><dd>컴퓨터: .json 파일을 더블클릭하면 잉크 노트로 열려요 · 안드로이드: 파일·구글 드라이브 앱에서 '보내기 → 잉크 노트'</dd>
 <dt>마우스</dt><dd>휠: 확대·축소 · Ctrl+휠: 위아래로 이동 · Shift+휠: 옆으로 이동 · 오른쪽 클릭: 기능 메뉴 · Ctrl+C/X/V: 복사·잘라내기·붙여넣기</dd>
 <dt>글상자 모양</dt><dd>글상자를 고르고 '글꼴·회전'에서 글꼴, 회전, 기울이기를 바꿔요</dd>
 <dt>내 도형</dt><dd>펜으로 그린 것을 고르고 '내 도형으로' · 도형 고르기 창에서 SVG·PNG 파일도 가져와요</dd>
