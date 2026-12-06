@@ -997,7 +997,7 @@ $('#title').addEventListener('input',()=>{if(!note)return;note.title=$('#title')
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')$('#title').blur()});
 function drawer(o){$('#drawer').classList.toggle('open',o);$('#scrim').hidden=!o;if(o){renderList();status();checkVer()}}
 /* ---------- app version / refresh ---------- */
-const APPV='2026.12.07-2';
+const APPV='2026.12.07-3';
 $('#ver').textContent='버전 '+APPV;
 let verChecked=0;
 async function latestV(){const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)throw new Error('http');const m=(await r.text()).match(/const APPV='([^']+)'/);return m?m[1]:null}
@@ -1054,6 +1054,7 @@ function help(){modal({title:'사용법',cancel:null,ok:'알겠어요',html:`<dl
 <dt>폴더</dt><dd>☰ 노트 목록 위쪽의 폴더+ 단추로 폴더를 만들어요 · 폴더 줄의 ＋로 그 폴더 안에 새 노트 · 노트 옆 폴더→ 단추(컴퓨터는 끌어다 놓기)로 다른 폴더로 옮기기 · 폴더 ⋯에서 이름 바꾸기·지우기(노트는 지워지지 않고 밖으로 나와요)</dd>
 <dt>글꼴</dt><dd>글상자(T)를 한 번 더 누르면 새 글상자의 글꼴·크기를 골라요 · 이미 쓴 글상자는 고른 뒤 아래 "글꼴·꾸미기"</dd>
 <dt>캘리그라피</dt><dd>붓 모양 단추(K)로 빈 곳을 눌러 쓰면 붓글씨 글상자가 생겨요 · 한 번 더 누르거나 글상자를 고르고 "캘리 꾸미기"로 붓글씨 11가지 글꼴, 그라데이션, 흰·검은 테두리, 그림자, 휘기, 자간, 들쭉날쭉, 글자 굵기(가늘게~두껍게)를 바꿔요 · 창 아래 미리 보기를 보며 고르고 확인 · 캘리 글상자를 고르면 네 모서리 점으로 크기, 위쪽 파란 점으로 회전, 네 변 가운데 막대로 가로·세로로만 늘이고 줄여서 글자를 길쭉하게·납작하게 · 그라데이션은 두 색을 직접 고르고 번짐·위치·방향(가로·세로·대각선)을 조절해요</dd>
+<dt>뒤로 가기</dt><dd>폰의 뒤로 가기 버튼은 열린 창·메뉴·노트 목록·편집을 하나씩 닫고 노트 화면으로 돌아와요 · 아무것도 열려 있지 않을 때 두 번 누르면 앱이 닫혀요</dd>
 <dt>이동·확대</dt><dd>두 손가락으로 끌고 벌리기 · 마우스 휠 · 스페이스+끌기 · 백만 배까지 확대·축소돼요. 깊이 들어가서 쓰고 프레임을 만들면 발표 때 그곳까지 날아 들어가요</dd>
 <dt>펜만</dt><dd>켜면 손가락은 이동, 애플펜슬·S펜으로만 필기</dd>
 <dt>선택</dt><dd>탭해서 고르고 끌어 옮기기 · 두 번 탭하면 글 편집 · 마우스로 빈 곳을 끌면 여러 개 선택</dd>
@@ -1578,6 +1579,29 @@ async function exportAll(){toast('백업 파일을 만드는 중…');const m={}
     else if(i.type==='audio'||i.type==='video'){const b=await IDB.mget(i.mid);if(b instanceof Blob)m[i.mid]=await blobData(b)}}catch(e){}}
   const d=new Date();await save(`잉크노트 백업 ${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.json`,JSON.stringify({app:'inknote',v:1,notes:notes.filter(n=>n.items.length||!n.sample).map(plain),folders,media:m}))}
 
+/* ---------- phone back button: close what is open instead of leaving the app ---------- */
+const vis=id=>{const e=$(id);return e&&!e.hidden};
+function closeTop(){
+  if(vis('#modal')){const m=$('#modal');m.dispatchEvent(new MouseEvent('click',{bubbles:true}));return true}
+  if(vis('#pe')){$('#peCancel').click();return true}
+  if(vis('#rec')){$('#recCancel').click();return true}
+  if(vis('#lk')){$('#lkClose').click();return true}
+  if(vis('#doc')){closeDoc();return true}
+  if(vis('#aisheet')){$('#aisheet').hidden=true;return true}
+  if(['#txpop','#brushpop','#shapepop','#palpop','#menu','#addmenu','#rmenu','#bgpop'].some(vis)){hidePops();$('#bgpop').hidden=true;return true}
+  if($('#drawer').classList.contains('open')){drawer(false);return true}
+  if(vis('#find')){closeFind();return true}
+  if(editing){commitEdit();return true}
+  if(pres){endPres();return true}
+  if(sel.size){sel.clear();updCtx();req();return true}
+  return false}
+let backAt=0;
+function wireBack(){try{history.replaceState({ink:0},'');history.pushState({ink:1},'')}catch(e){return}
+  addEventListener('popstate',()=>{let closed=false;try{closed=closeTop()}catch(e){console.warn(e)}
+    if(closed){history.pushState({ink:1},'');return}
+    toast('뒤로 가기를 한 번 더 누르면 잉크노트를 닫아요');backAt=Date.now();
+    setTimeout(()=>{if(history.state&&history.state.ink===0&&Date.now()-backAt>=2400)history.pushState({ink:1},'')},2500)})}
+
 /* ---------- boot ---------- */
 resize();themeCheck();setWidth(4,true);setColor('ink');setTool('pen');
 (async()=>{let L=[];try{L=await IDB.all()||[]}catch(e){localOK=false}notes=L;let last=null;try{last=await IDB.kget('last')}catch(e){}
@@ -1595,7 +1619,7 @@ resize();themeCheck();setWidth(4,true);setColor('ink');setTool('pen');
   ai=makeAI();updCtx();
   dl={save:async({filename,data})=>{const ext=filename.split('.').pop(),T={json:'application/json',md:'text/markdown',txt:'text/plain'};const b=data instanceof Blob?data:new Blob([data],{type:(T[ext]||'text/plain')+';charset=utf-8'});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}};
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
-  status();wireLaunch()})();
+  status();wireLaunch();wireBack()})();
 if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const n of notes)for(const i of n.items)i._k=null;req()});
 addEventListener('visibilitychange',()=>{if(document.hidden&&note){clearTimeout(tLocal);IDB.put(plain(note)).catch(()=>{})}});
