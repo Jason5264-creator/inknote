@@ -369,9 +369,9 @@ function loadFont(k){const t=TF[k];if(!t||!t.g||fontLoaded.has(k))return;fontLoa
 function fontStr(it,dw,fs){return`${it.ital?'italic ':''}${Math.min(it.fw||dw,700)} ${fs}px ${fontOf(it)}`}
 function fontOf(it){const t=it.ff&&TF[it.ff];if(!t||!t.f)return FF;loadFont(it.ff);return t.f+','+FF}
 /* rotation (deg) and slant (deg) of a text box, about its centre */
-const txTf=it=>it.type==='text'&&((it.rot||0)!==0||(it.sk||0)!==0);
+const txTf=it=>(it.type==='text'||it.type==='image')&&((it.rot||0)!==0||(it.sk||0)!==0);
 function txM(it){const r=(it.rot||0)*Math.PI/180,k=Math.tan((it.sk||0)*Math.PI/180),co=Math.cos(r),si=Math.sin(r);return{a:co,b:-co*k-si,c:si,d:co-si*k}}
-const SX=it=>it.cal&&it.sx||1,SY=it=>it.cal&&it.sy||1,TW=it=>it.w*SC(it)*SX(it);
+const SX=it=>it.cal&&it.sx||1,SY=it=>it.cal&&it.sy||1,TW=it=>it.type==='image'?it.w:it.w*SC(it)*SX(it);
 function txCorners(it){const S=SC(it),w=TW(it),h=it.h,cx=it.x+w/2,cy=it.y+h/2,m=txM(it);return[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([u,v])=>({x:cx+m.a*u+m.b*v,y:cy+m.c*u+m.d*v}))}
 function txInside(it,x,y,tol){const S=SC(it),w=TW(it),h=it.h,m=txM(it),dx=x-(it.x+w/2),dy=y-(it.y+h/2),u=m.d*dx-m.b*dy,v=-m.c*dx+m.a*dy;return Math.abs(u)<=w/2+tol&&Math.abs(v)<=h/2+tol}
 function wrap(text,maxW,font){mc.font=font;const out=[];for(const para of String(text).split('\n')){if(!para){out.push('');continue}let line='',sp=-1;for(const ch of para){const t=line+ch;if(line&&mc.measureText(t).width>maxW){if(ch===' '){out.push(line);line='';sp=-1;continue}if(sp>0){out.push(line.slice(0,sp));line=line.slice(sp+1)+ch}else{out.push(line);line=ch}sp=line.lastIndexOf(' ')}else{line=t;if(ch===' ')sp=line.length-1}}out.push(line)}return out}
@@ -444,7 +444,7 @@ function dShape(c,it,pr){if(it.ud&&it.kind)UDEF.set(it.kind,it.ud);const k=kindO
   if(f!=='none'){c.globalAlpha=f==='solid'?1:.12;c.fillStyle=cl;c.fill(k.startsWith('u:')?'evenodd':'nonzero');c.globalAlpha=1}c.lineWidth=sw;c.lineJoin='round';c.strokeStyle=cl;c.stroke();
   if(k==='cyl'){const e=Math.min(it.h*.14,it.w*.2);c.beginPath();c.ellipse(x+it.w/2,y+e,Math.max(it.w/2,1e-12),Math.max(e,1e-12),0,0,Math.PI);c.stroke()}
   if(it.id!==editing&&(it.text||'').trim()){lay(it);const S=SC(it),lh=it._fs*1.35,n=it._ls.length;c.save();c.translate(X(it.x+it.w/2),Y(it.y+it.h*(CY[k]||.5)));c.scale(S,S);c.font=it._font;c.textAlign='center';c.textBaseline='middle';c.fillStyle=it.tc?colr(it.tc,pr):f==='solid'?onC(cl):colr('ink',pr);const top=-(n*lh)/2+lh/2;if(it.fw===900){c.strokeStyle=c.fillStyle;c.lineWidth=it._fs*.05;c.lineJoin='round';it._ls.forEach((l,i)=>c.strokeText(l,0,top+i*lh))}it._ls.forEach((l,i)=>c.fillText(l,0,top+i*lh));c.restore()}}
-function dImage(c,it){const im=getImg(it.mid);if(im){c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,X(it.x),Y(it.y),it.w,it.h)}else{c.fillStyle=dark?'#2a2c31':'#eceef2';c.fillRect(X(it.x),Y(it.y),it.w,it.h)}}
+function dImage(c,it){const im=getImg(it.mid),r=it.rot||0;c.save();if(r){c.translate(X(it.x+it.w/2),Y(it.y+it.h/2));c.rotate(r*Math.PI/180);c.translate(-X(it.x+it.w/2),-Y(it.y+it.h/2))}if(im){c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,X(it.x),Y(it.y),it.w,it.h)}else{c.fillStyle=dark?'#2a2c31':'#eceef2';c.fillRect(X(it.x),Y(it.y),it.w,it.h)}c.restore()}
 function dFrame(c,it,n,z){const x=X(it.x),y=Y(it.y);c.save();c.globalAlpha=.035;c.fillStyle=acc();c.fillRect(x,y,it.w,it.h);c.globalAlpha=.8;c.setLineDash([10/z,7/z]);c.lineWidth=1.6/z;c.strokeStyle=acc();c.strokeRect(x,y,it.w,it.h);c.setLineDash([]);c.globalAlpha=1;c.translate(x,y);c.scale(1/z,1/z);c.font=`600 13px ${FF}`;c.fillStyle=acc();c.fillText(`${n} · ${it.title||'프레임'}`,0,-7);c.restore()}
 function dSel(c,z){c.save();c.strokeStyle=acc();c.lineWidth=1.5/z;c.setLineDash([6/z,4/z]);for(const id of sel){const it=byId(id);if(!it||(it.g&&sel.has(it.g)))continue;if(it.type==='group'){const b=pad(bb(it),10/z);c.save();c.setLineDash([]);c.globalAlpha=.07;c.fillStyle=acc();rr(c,X(b.x),Y(b.y),b.w,b.h,12/z);c.fill();c.globalAlpha=1;c.lineWidth=2/z;c.setLineDash([8/z,5/z]);c.stroke();c.restore();continue}if(txTf(it)){const P=txCorners(it);c.beginPath();P.forEach((p,i)=>i?c.lineTo(X(p.x),Y(p.y)):c.moveTo(X(p.x),Y(p.y)));c.closePath();c.stroke();continue}const b=pad(bb(it),4/z);c.strokeRect(X(b.x),Y(b.y),b.w,b.h)}c.setLineDash([]);
   {const bi=sel.size===1&&byId([...sel][0]);if(bi&&bi.type==='branch'&&!pres){const{K,plus}=kSpots(bi);c.save();c.setLineDash([]);c.lineWidth=2/z;
@@ -524,12 +524,12 @@ function hit(x,y){const tol=8/cam.z,L=note.items,HD=mindInfo().hid;
   for(const pass of[0,1])for(let i=L.length-1;i>=0;i--){const it=L[i];if(it.type==='frame'||it.type==='group'||HD.has(it.id)||(pass===0)===(it.type==='image'||it.type==='video'))continue;const b=bb(it);if(x<b.x-tol||x>b.x+b.w+tol||y<b.y-tol||y>b.y+b.h+tol)continue;if(it.type==='stroke'&&!nearStroke(it,x,y,it.w*(BP[it.b]||1)/2+tol))continue;if(it.type==='branch'&&!nearStroke(it,x,y,it.w/2+(it.text?26*SC(it):0)+tol))continue;if(txTf(it)&&!txInside(it,x,y,tol))continue;return it}
   for(let i=L.length-1;i>=0;i--){const it=L[i];if(it.type!=='frame')continue;const lab=y>=it.y-22/cam.z&&y<=it.y&&x>=it.x&&x<=it.x+180/cam.z,inO=x>=it.x-tol&&x<=it.x+it.w+tol&&y>=it.y-tol&&y<=it.y+it.h+tol,inI=x>it.x+tol&&x<it.x+it.w-tol&&y>it.y+tol&&y<it.y+it.h-tol;if(lab||(inO&&!inI))return it}
   return null}
-function calSel(){if(sel.size!==1||pres)return null;const it=byId([...sel][0]);return it&&it.type==='text'&&it.cal&&it.id!==editing?it:null}
+function calSel(){if(sel.size!==1||pres)return null;const it=byId([...sel][0]);return it&&((it.type==='text'&&it.cal)||it.type==='image')&&it.id!==editing?it:null}
 function calSpots(it){const P=txCorners(it),c={x:(P[0].x+P[2].x)/2,y:(P[0].y+P[2].y)/2},tm={x:(P[0].x+P[1].x)/2,y:(P[0].y+P[1].y)/2},ux=tm.x-c.x,uy=tm.y-c.y,L=Math.hypot(ux,uy)||1,o=30/cam.z;return{P,c,rot:{x:tm.x+ux/L*o,y:tm.y+uy/L*o},tm}}
 const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
 function calEdges(P){return[mid(P[0],P[1]),mid(P[1],P[2]),mid(P[2],P[3]),mid(P[3],P[0])]}
 function calHandle(w){const it=calSel();if(!it)return null;const{P,c,rot}=calSpots(it),r=20/cam.z;if(Math.hypot(w.x-rot.x,w.y-rot.y)<r)return{it,mode:'rot',c};for(let i=0;i<4;i++)if(Math.hypot(w.x-P[i].x,w.y-P[i].y)<r)return{it,mode:'sc',a:P[(i+2)%4],h:P[i]};const E=calEdges(P);for(let i=0;i<4;i++)if(Math.hypot(w.x-E[i].x,w.y-E[i].y)<r)return{it,mode:'st',i,a:E[(i+2)%4],h:E[i]};return null}
-function calAct(ch){const it=ch.it;if(ch.mode==='rot')return{kind:'calrot',it,c:ch.c};if(ch.mode==='st'){const dx=ch.h.x-ch.a.x,dy=ch.h.y-ch.a.y,L=Math.hypot(dx,dy)||1;return{kind:'calst',it,hor:ch.i%2===1,a:ch.a,u:{x:dx/L,y:dy/L},L0:L,s0:ch.i%2===1?SX(it):SY(it)}}return{kind:'calsc',it,a:ch.a,d:{x:ch.h.x-ch.a.x,y:ch.h.y-ch.a.y},o:{x:it.x,y:it.y,w:it.w,size:it.size||18}}}
+function calAct(ch){const it=ch.it;if(ch.mode==='rot')return{kind:'calrot',it,c:ch.c};if(ch.mode==='st'){const dx=ch.h.x-ch.a.x,dy=ch.h.y-ch.a.y,L=Math.hypot(dx,dy)||1;return{kind:'calst',it,hor:ch.i%2===1,a:ch.a,u:{x:dx/L,y:dy/L},L0:L,s0:it.type==='image'?1:ch.i%2===1?SX(it):SY(it)}}return{kind:'calsc',it,a:ch.a,d:{x:ch.h.x-ch.a.x,y:ch.h.y-ch.a.y},o:{x:it.x,y:it.y,w:it.w,h:it.h,size:it.size||18}}}
 function handleHit(w){if(sel.size!==1)return null;const it=byId([...sel][0]);if(!it||!RS.includes(it.type))return null;const b=bb(it),r=16/cam.z;return Math.abs(w.x-b.x-b.w)<r&&Math.abs(w.y-b.y-b.h)<r?it:null}
 function descend(id,out){for(const it of note.items)if(it.parent===id&&!out.has(it.id)){out.add(it.id);descend(it.id,out)}return out}
 function moveSet(){const s=new Set(sel);for(const id of sel)descend(id,s);return s}
@@ -585,8 +585,8 @@ cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);
     case'draw':case'branch':{let evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs=[e];const P=act.it.pts;for(const ev of evs){const q=toW(ev.clientX,ev.clientY);if(Math.hypot(q.x-P[P.length-3],q.y-P[P.length-2])<.9/cam.z)continue;P.push(r1(q.x),r1(q.y),pz(ev))}act.it._bb=null;req();break}
     case'erase':eraseAt(w);break;
     case'move':{const dx=w.x-act.lx,dy=w.y-act.ly;act.lx=w.x;act.ly=w.y;if(dx||dy){act.moved=true;moveItems(act.ids,dx,dy);if(act.main)act.snap=findSnap(act.main);req()}break}
-    case'calsc':{const it=act.it,d=act.d,L2=d.x*d.x+d.y*d.y||1,k=Math.max(.12,((w.x-act.a.x)*d.x+(w.y-act.a.y)*d.y)/L2),o=act.o;it.size=Math.max(6,Math.round(o.size*k*10)/10);it.w=o.w*k;it.x=act.a.x+(o.x-act.a.x)*k;it.y=act.a.y+(o.y-act.a.y)*k;it._k=null;req();break}
-    case'calst':{const it=act.it,L=Math.max(12/cam.z,(w.x-act.a.x)*act.u.x+(w.y-act.a.y)*act.u.y),k=Math.max(.15,Math.min(8,act.s0*L/act.L0));if(act.hor)it.sx=Math.round(k*1000)/1000;else it.sy=Math.round(k*1000)/1000;if(it.sx===1)delete it.sx;if(it.sy===1)delete it.sy;it._k=null;lay(it);const Ln=act.L0*(k/act.s0),cx=act.a.x+act.u.x*Ln/2,cy=act.a.y+act.u.y*Ln/2;it.x=cx-TW(it)/2;it.y=cy-it.h/2;req();break}
+    case'calsc':{const it=act.it,d=act.d,L2=d.x*d.x+d.y*d.y||1,k=Math.max(.12,((w.x-act.a.x)*d.x+(w.y-act.a.y)*d.y)/L2),o=act.o;if(it.type==='image')it.h=o.h*k;else it.size=Math.max(6,Math.round(o.size*k*10)/10);it.w=o.w*k;it.x=act.a.x+(o.x-act.a.x)*k;it.y=act.a.y+(o.y-act.a.y)*k;it._k=null;req();break}
+    case'calst':{const it=act.it,L=Math.max(12/cam.z,(w.x-act.a.x)*act.u.x+(w.y-act.a.y)*act.u.y);if(it.type==='image'){if(act.hor)it.w=L;else it.h=L;it.x=act.a.x+act.u.x*L/2-it.w/2;it.y=act.a.y+act.u.y*L/2-it.h/2;req();break}const k=Math.max(.15,Math.min(8,act.s0*L/act.L0));if(act.hor)it.sx=Math.round(k*1000)/1000;else it.sy=Math.round(k*1000)/1000;if(it.sx===1)delete it.sx;if(it.sy===1)delete it.sy;it._k=null;lay(it);const Ln=act.L0*(k/act.s0),cx=act.a.x+act.u.x*Ln/2,cy=act.a.y+act.u.y*Ln/2;it.x=cx-TW(it)/2;it.y=cy-it.h/2;req();break}
     case'calrot':{const it=act.it,a=Math.atan2(w.y-act.c.y,w.x-act.c.x)*180/Math.PI+90;let r=Math.round(a);if(r>180)r-=360;for(const q of[-180,-90,0,90,180])if(Math.abs(r-q)<4)r=q;it.rot=r===180?-180:r;if(!it.rot)delete it.rot;lay(it);it.x=act.c.x-TW(it)/2;it.y=act.c.y-it.h/2;req();break}
     case'resize':{const it=act.it,m=24/cam.z;if(it.type==='text'){it.w=Math.max(m,w.x-it.x)/SC(it)}else{it.w=Math.max(m,w.x-it.x);if(it.type==='image'||it.type==='video')it.h=it.w*act.ar;else it.h=Math.max(m,w.y-it.y)}req();break}
     case'create':{const it=act.it;it.x=Math.min(act.x0,w.x);it.y=Math.min(act.y0,w.y);it.w=Math.abs(w.x-act.x0);it.h=Math.abs(w.y-act.y0);if(e.shiftKey){if(it.ud){const ar=it.ud.a||1;if(it.w/it.h>ar)it.h=it.w/ar;else it.w=it.h*ar}else{const m=Math.max(it.w,it.h);it.w=it.h=m}}req();break}
@@ -997,7 +997,7 @@ $('#title').addEventListener('input',()=>{if(!note)return;note.title=$('#title')
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')$('#title').blur()});
 function drawer(o){$('#drawer').classList.toggle('open',o);$('#scrim').hidden=!o;if(o){renderList();status();checkVer()}}
 /* ---------- app version / refresh ---------- */
-const APPV='2026.12.07-3';
+const APPV='2026.12.07-4';
 $('#ver').textContent='버전 '+APPV;
 let verChecked=0;
 async function latestV(){const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)throw new Error('http');const m=(await r.text()).match(/const APPV='([^']+)'/);return m?m[1]:null}
@@ -1071,6 +1071,7 @@ function help(){modal({title:'사용법',cancel:null,ok:'알겠어요',html:`<dl
 <dt>마인드맵</dt><dd>빈 곳 탭=중심 주제 · 가지 탭=하위 가지 · Tab 하위, Enter 형제</dd>
 <dt>발표</dt><dd>프레임 도구로 장면을 만들고 ▶ · 순서는 프레임을 골라 앞으로/뒤로</dd>
 <dt>사진·영상·녹음</dt><dd>카메라 버튼으로 찍거나 고르기 · 오디오 녹음 · 사진을 골라 사진 편집(회전·자르기·밝기·필터)</dd>
+<dt>사진 늘이기·회전</dt><dd>사진을 고르면 네 모서리, 네 변, 위쪽 둥근 손잡이가 생겨요 · 모서리를 끌면 비율 그대로 크기를 바꾸고, 변을 끌면 옆이나 위아래로 늘이거나 줄여요 · 둥근 손잡이를 돌리면 회전해요(0°·90°·180° 근처에서 딱 맞춰져요) · 되돌리기(Undo)로 원래대로 돌아가요</dd>
 <dt>레이저</dt><dd>레이저 도구(L) 또는 발표 중 레이저 버튼</dd>
 <dt>가지 접기</dt><dd>가지를 고르고 접기 · 접힌 가지의 +숫자를 탭하면 펼쳐져요</dd>
 <dt>음성</dt><dd>마이크로 받아쓰기(선택한 글에 이어 쓰기) · 읽기 버튼으로 읽어주기</dd>
