@@ -148,6 +148,12 @@ body.pres header,body.pres #tools,body.pres #ctx,body.pres #zoom,body.pres #hint
 #bMoreC.on i{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--acc)}
 #brushpop,#shapepop,#txpop{left:50%;transform:translateX(-50%);bottom:calc(76px + var(--gap) + env(safe-area-inset-bottom));width:min(440px,96vw);min-width:0;padding:12px;gap:8px}
 .bsec{font-size:13px;color:var(--mute);margin:2px 2px 0}
+#brushpop{max-height:calc(100vh - 150px - env(safe-area-inset-bottom));max-height:calc(100dvh - 150px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+.bwrow{display:flex;align-items:center;gap:6px}.bwrow .wd{flex:none}.bwrow input{flex:1;min-width:0;height:36px;accent-color:var(--acc)}
+.bwv{min-width:44px;text-align:right;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.bcg{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}.bcg .pc{min-height:0;width:100%}
+.bcr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.bcr .pc{width:30px;min-height:30px;flex:none}
+#bpickL{position:relative;overflow:hidden;border:1px solid var(--line);font-size:13px;color:var(--ink);height:36px}#bpick{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
 .bb{border:1px solid var(--line);background:transparent;border-radius:10px;padding:4px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;min-height:44px;color:var(--ink)}
 .bb canvas{width:76px;height:30px}.bb.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc)}
@@ -687,8 +693,8 @@ $('#bMoreC').onclick=e=>{e.stopPropagation();const m=$('#palpop');$('#addmenu').
 $('#palpop').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(b){setColor(b.dataset.pc);$('#palpop').hidden=true}});
 $('#cpick').addEventListener('input',e=>{setColor(e.target.value,true)});
 $('#cpick').addEventListener('change',e=>{setColor(e.target.value);renderPal()});
-function setWidth(w){width=w;document.querySelectorAll('.wd').forEach(b=>b.classList.toggle('on',+b.dataset.w===w))}
-$('#tools').addEventListener('click',e=>{const t=e.target.closest('[data-t]'),c=e.target.closest('[data-c]'),w=e.target.closest('[data-w]');if(t){const tt=t.dataset.t;e.stopPropagation();if(tt==='pen'&&tool==='pen'){toggleBrushPop()}else{if(tt==='pen'&&!penHint){penHint=true;setTimeout(()=>toast('펜을 한 번 더 누르면 붓·연필 같은 펜 종류를 고를 수 있어요'),50)}setTool(tt);if(tt==='shape')openShapePop()}}if(c)setColor(c.dataset.c);if(w)setWidth(+w.dataset.w)});
+function setWidth(w,keep){width=w;document.querySelectorAll('.wd').forEach(b=>b.classList.toggle('on',+b.dataset.w===w));if(!keep)IDB.kput('width',w).catch(()=>{})}
+$('#tools').addEventListener('click',e=>{const t=e.target.closest('[data-t]'),c=e.target.closest('[data-c]'),w=e.target.closest('[data-w]');if(t){const tt=t.dataset.t;e.stopPropagation();if(tt==='pen'&&tool==='pen'){toggleBrushPop()}else{if(tt==='pen'&&!penHint){penHint=true;setTimeout(()=>toast('펜을 한 번 더 누르면 펜 종류·굵기·색을 고를 수 있어요'),50)}setTool(tt);if(tt==='shape')openShapePop()}}if(c)setColor(c.dataset.c);if(w)setWidth(+w.dataset.w)});
 $('#bPenOnly').onclick=()=>{penOnly=!penOnly;$('#bPenOnly').classList.toggle('on',penOnly);$('#bPenOnly').setAttribute('aria-pressed',penOnly);toast(penOnly?'펜만 필기: 손가락은 화면 이동만 해요':'손가락으로도 필기해요')};
 $('#bImg').onclick=e=>{e.stopPropagation();const m=$('#addmenu');$('#menu').hidden=true;m.hidden=!m.hidden};
 $('#bUndo').onclick=undo;$('#bRedo').onclick=redo;
@@ -908,7 +914,7 @@ $('#title').addEventListener('input',()=>{if(!note)return;note.title=$('#title')
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')$('#title').blur()});
 function drawer(o){$('#drawer').classList.toggle('open',o);$('#scrim').hidden=!o;if(o){renderList();status();checkVer()}}
 /* ---------- app version / refresh ---------- */
-const APPV='2026.12.06-1';
+const APPV='2026.12.06-2';
 $('#ver').textContent='버전 '+APPV;
 let verChecked=0;
 async function latestV(){const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)throw new Error('http');const m=(await r.text()).match(/const APPV='([^']+)'/);return m?m[1]:null}
@@ -968,7 +974,7 @@ function help(){modal({title:'사용법',cancel:null,ok:'알겠어요',html:`<dl
 <dt>선택</dt><dd>탭해서 고르고 끌어 옮기기 · 두 번 탭하면 글 편집 · 마우스로 빈 곳을 끌면 여러 개 선택</dd>
 <dt>손 가지</dt><dd>가지 도구(B)로 중심 주제나 다른 가지 끝에서 손으로 쭉 그으면 굵다가 가늘어지는 가지가 생기고, 그 위에 글자를 쓸 수 있어요 · 비워 두고 펜으로 써도 돼요 · 가지를 탭하면 글자 고치기</dd>
 <dt>도형</dt><dd>도형 도구(R)를 누르면 14가지 모양과 채우기를 고를 수 있어요 · 도형 안에 글을 쓰고, 도형에서 마인드맵이나 손 가지를 뻗을 수 있어요</dd>
-<dt>펜 종류</dt><dd>펜을 한 번 더 누르면 볼펜·만년필·붓·연필·마커·크레용·에어브러시·점선·네온·무지개와 패턴 펜(별·하트·꽃 등)</dd>
+<dt>펜 종류</dt><dd>펜을 한 번 더 누르면 굵기(1~40)와 색도 바로 고를 수 있어요 · 볼펜·만년필·붓·연필·마커·크레용·에어브러시·점선·네온·무지개와 패턴 펜(별·하트·꽃 등)</dd>
 <dt>문서</dt><dd>가지·도형의 링크 → 문서 쓰기로 그 가지에 딸린 문서를 열어 글을 쓰고, 말로 받아쓰고, 녹음을 여러 개 붙여요</dd>
 <dt>배경</dt><dd>⋯ 메뉴 → 배경 바꾸기에서 14가지 색과 모눈·줄노트·오선지 등 10가지 무늬 · 노트마다 따로 정해져요</dd>
 <dt>끌어서 연결</dt><dd>도형·가지 상자·글상자·사진을 다른 가지 상자나 손 가지 끝에 가까이 끌어가면 테두리가 빛나고, 놓으면 가지로 연결돼요 · 끊으려면 연결 끊기</dd>
@@ -1274,11 +1280,21 @@ function dStroke(c,it,pr){const b=it.hl?'hl':(it.b||'ball');if(b==='ball'||b==='
     default:dBall(c,it,pr)}
   c.restore()}
 function prevBrush(cv2,b,pt){const x=cv2.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv2.width,cv2.height);const s0=[DX,DY,CSC];DX=0;DY=0;CSC=2;x.setTransform(2,0,0,2,0,0);const pts=[];for(let i=0;i<=34;i++){const t=i/34;pts.push(8+t*60,15+Math.sin(t*Math.PI*2)*6.5,.25+.55*Math.sin(t*Math.PI))}
-  const cc=color==='yellow'||color==='#ffffff'?'ink':color;dStroke(x,{id:'pv'+b+(pt||''),type:'stroke',color:cc,w:b==='pattern'?2.6:b==='spray'?1.6:2.4,b,pat:pt,pr:true,pts},false);[DX,DY,CSC]=s0}
+  const cc=color==='yellow'||color==='#ffffff'?'ink':color;dStroke(x,{id:'pv'+b+(pt||''),type:'stroke',color:cc,w:(b==='pattern'?2.6:b==='spray'?1.6:2.4)*Math.min(2,Math.max(.5,Math.sqrt(width/4))),b,pat:pt,pr:true,pts},false);[DX,DY,CSC]=s0}
+const CNAME={ink:'검정',blue:'파랑',red:'빨강',green:'초록',purple:'보라',yellow:'노랑'};
+function penOpts(){const cur=c=>color===c?' on':'';const pc=(c,bg,l)=>`<button class="pc${cur(c)}" data-bc="${esc(c)}" style="background:${esc(bg)}" aria-label="${esc(l)}" title="${esc(l)}"></button>`;
+  const base=Object.keys(PAL).map(k=>pc(k,PAL[k][0],CNAME[k]||k)).join(''),more=MORE.filter(c=>c!=='#000000').map(c=>pc(c,c,'색 '+c)).join('');
+  const wd=[2,4,8,14].map((w,i)=>`<button class="wd${width===w?' on':''}" data-bw="${w}" aria-label="${['가는','보통','굵은','아주 굵은'][i]} 선"><i style="width:${[4,8,13,18][i]}px;height:${[4,8,13,18][i]}px"></i></button>`).join('');
+  return`<div class="bsec">굵기</div><div class="bwrow">${wd}<input type="range" id="bwR" min="1" max="40" step="1" value="${width}" aria-label="펜 굵기"><span class="bwv" id="bwV">${width}</span></div>
+<div class="bsec">색</div><div class="bcg">${base}${more}</div><div class="bcr">${recent.length?'<span>최근</span>'+recent.map(c=>pc(c,c,'색 '+c)).join(''):''}<label class="tb" id="bpickL">직접 고르기<input type="color" id="bpick" value="${isHex(color)&&color.length===7?color:'#2456d6'}" aria-label="직접 색 고르기"></label></div>`}
+function penRefresh(){const m=$('#brushpop');if(m.hidden)return;m.querySelectorAll('[data-bc]').forEach(b=>b.classList.toggle('on',b.dataset.bc===color));m.querySelectorAll('[data-bw]').forEach(b=>b.classList.toggle('on',+b.dataset.bw===width));const r=$('#bwR');if(r&&document.activeElement!==r)r.value=width;const v=$('#bwV');if(v)v.textContent=width;m.querySelectorAll('.bb').forEach(bt=>prevBrush(bt.querySelector('canvas'),bt.dataset.br,bt.dataset.pt))}
 function toggleBrushPop(){const m=$('#brushpop');if(!m.hidden){m.hidden=true;return}hidePops();const mk=(b,pt,l)=>`<button class="bb${brush===b&&(b!=='pattern'||pat===pt)?' on':''}" data-br="${b}"${pt?` data-pt="${pt}"`:''}><canvas width="152" height="60"></canvas>${l}</button>`;
-  m.innerHTML=`<div class="bsec">펜 종류</div><div class="bgrid">${BRUSHES.map(([b,l])=>mk(b,'',l)).join('')}</div><div class="bsec">패턴으로 그리기</div><div class="bgrid">${PATS.map(([pt,l])=>mk('pattern',pt,l)).join('')}</div>`;
+  m.innerHTML=`<div class="bsec">펜 종류</div><div class="bgrid">${BRUSHES.map(([b,l])=>mk(b,'',l)).join('')}</div>${penOpts()}<div class="bsec">패턴으로 그리기</div><div class="bgrid">${PATS.map(([pt,l])=>mk('pattern',pt,l)).join('')}</div>`;
   m.querySelectorAll('.bb').forEach(bt=>prevBrush(bt.querySelector('canvas'),bt.dataset.br,bt.dataset.pt));m.hidden=false}
-$('#brushpop').addEventListener('click',e=>{const bt=e.target.closest('[data-br]');if(!bt)return;e.stopPropagation();brush=bt.dataset.br;if(brush==='pattern')pat=bt.dataset.pt;IDB.kput('brush',{b:brush,p:pat}).catch(()=>{});$('#brushpop').hidden=true;if(tool!=='pen')setTool('pen');toast((brush==='pattern'?'패턴 · '+PATS.find(x=>x[0]===pat)[1]:BRUSHES.find(x=>x[0]===brush)[1])+' 펜')});
+$('#brushpop').addEventListener('input',e=>{if(e.target.id==='bwR'){setWidth(+e.target.value);penRefresh()}else if(e.target.id==='bpick'){setColor(e.target.value,true);penRefresh()}});
+$('#brushpop').addEventListener('change',e=>{if(e.target.id==='bpick'){setColor(e.target.value);penRefresh()}});
+$('#brushpop').addEventListener('click',e=>{const bc=e.target.closest('[data-bc]'),bw=e.target.closest('[data-bw]');if(bc||bw){e.stopPropagation();if(bc)setColor(bc.dataset.bc);if(bw)setWidth(+bw.dataset.bw);if(tool!=='pen')setTool('pen');penRefresh();return}
+  const bt=e.target.closest('[data-br]');if(!bt)return;e.stopPropagation();brush=bt.dataset.br;if(brush==='pattern')pat=bt.dataset.pt;IDB.kput('brush',{b:brush,p:pat}).catch(()=>{});$('#brushpop').hidden=true;if(tool!=='pen')setTool('pen');toast((brush==='pattern'?'패턴 · '+PATS.find(x=>x[0]===pat)[1]:BRUSHES.find(x=>x[0]===brush)[1])+' 펜')});
 let penHint=false;
 
 /* ---------- links ---------- */
@@ -1455,10 +1471,11 @@ async function exportAll(){toast('백업 파일을 만드는 중…');const m={}
   const d=new Date();await save(`잉크노트 백업 ${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.json`,JSON.stringify({app:'inknote',v:1,notes:notes.filter(n=>n.items.length||!n.sample).map(plain),folders,media:m}))}
 
 /* ---------- boot ---------- */
-resize();themeCheck();setWidth(4);setColor('ink');setTool('pen');
+resize();themeCheck();setWidth(4,true);setColor('ink');setTool('pen');
 (async()=>{let L=[];try{L=await IDB.all()||[]}catch(e){localOK=false}notes=L;let last=null;try{last=await IDB.kget('last')}catch(e){}
   try{const t=await IDB.kget('tool');if(t)setTool(t)}catch(e){}
   try{const pk=await IDB.kget('peek');if(pk===false)peekOn=false}catch(e){}
+  try{const w=await IDB.kget('width');if(w>0&&w<=40)setWidth(w,true)}catch(e){}
   await loadFolders();
   try{const d=await IDB.kget('bg');if(d&&d.c)defBg={c:d.c,p:d.p||'dots'}}catch(e){}
   try{const b=await IDB.kget('brush');if(b){brush=b.b||'ball';pat=b.p||'star'}const sk=await IDB.kget('shape');if(sk){shapeKind=sk.k||'round';shapeFill=sk.f||'light';drawShapeIcon()}loadUShapes()}catch(e){}
