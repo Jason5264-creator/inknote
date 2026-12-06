@@ -148,6 +148,8 @@ body.pres header,body.pres #tools,body.pres #ctx,body.pres #zoom,body.pres #hint
 #bMoreC.on i{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--acc)}
 #brushpop,#shapepop,#txpop{left:50%;transform:translateX(-50%);bottom:calc(76px + var(--gap) + env(safe-area-inset-bottom));width:min(440px,96vw);min-width:0;padding:12px;gap:8px}
 .bsec{font-size:13px;color:var(--mute);margin:2px 2px 0}
+#shapepop{max-height:calc(100vh - 150px - env(safe-area-inset-bottom));max-height:calc(100dvh - 150px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+.wq{display:flex;flex-wrap:wrap;gap:6px}.wq .chip{padding:4px 10px;font-size:13px}.wgrid .bb img{width:34px;height:34px}.wgrid .bb{height:48px}
 #brushpop{max-height:calc(100vh - 150px - env(safe-area-inset-bottom));max-height:calc(100dvh - 150px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
 .bwrow{display:flex;align-items:center;gap:6px}.bwrow .wd{flex:none}.bwrow input{flex:1;min-width:0;height:36px;accent-color:var(--acc)}
 .bwv{min-width:44px;text-align:right;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -997,7 +999,7 @@ $('#title').addEventListener('input',()=>{if(!note)return;note.title=$('#title')
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')$('#title').blur()});
 function drawer(o){$('#drawer').classList.toggle('open',o);$('#scrim').hidden=!o;if(o){renderList();status();checkVer()}}
 /* ---------- app version / refresh ---------- */
-const APPV='2026.12.07-4';
+const APPV='2026.12.07-5';
 $('#ver').textContent='버전 '+APPV;
 let verChecked=0;
 async function latestV(){const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)throw new Error('http');const m=(await r.text()).match(/const APPV='([^']+)'/);return m?m[1]:null}
@@ -1085,6 +1087,7 @@ function help(){modal({title:'사용법',cancel:null,ok:'알겠어요',html:`<dl
 <dt>그린 도형 인식</dt><dd>펜으로 그린 것을 고르고 '도형으로 바꾸기' → 원·네모·세모·마름모는 진짜 도형으로, 다른 모양은 그 모양 그대로 도형이 되고 바로 글자를 쓸 수 있어요 · 펜을 한 번 더 눌러 '도형 인식'을 켜면 그리자마자 바뀌어요</dd>
 <dt>글자 모양</dt><dd>글상자나 도형을 고르고 '글꼴·꾸미기'/'글자 모양' → 글자 색·크기·굵기(가늘게~아주 굵게)·기울임·정렬·글꼴</dd>
 <dt>내 도형</dt><dd>펜으로 그린 것을 고르고 '내 도형에 넣기' · 도형 고르기 창에서 SVG·PNG 파일도 가져와요</dd>
+<dt>인터넷 이모지·아이콘</dt><dd>도형 도구를 한 번 더 눌러 '인터넷에서 찾기' → 이모지(컬러) 또는 아이콘(선 도형)을 고르고 낱말을 넣거나 웃음·하트·별 같은 단추를 눌러요 · 한글 낱말은 영어로 바꿔 찾고, 모르는 낱말은 영어로 넣어 보세요(cat, rocket) · 고른 것은 내 도형에 저장돼서 인터넷 없이도 다시 써요 · 이모지는 그림 도장으로 붙고, 아이콘은 선 도형이 되어 색·채우기·글자를 바꿀 수 있어요 · 그림 출처: Iconify의 무료 모음</dd>
 <dt>손그림 가지</dt><dd>가지를 고르면 시작·중간·끝 점이 보여요 · 끌어서 모양을 바꾸고, ＋를 끌면 점이 늘어나요 · 중간 점을 두 번 탭하면 빠져요</dd>
 <dt>인쇄</dt><dd>⋯ 메뉴의 인쇄 · 프레임이 있으면 프레임마다 한 쪽</dd>
 <dt>저장</dt><dd>이 기기 브라우저에 자동 저장돼요 · 다른 기기로 옮기거나 지켜 두려면 모든 노트 백업 → 가져오기 · 홈 화면에 추가하면 앱처럼 열리고 인터넷 없이도 써요</dd>
@@ -1329,13 +1332,13 @@ function openShapePop(){hidePops();const L=selItems().filter(isShape),cur=L.leng
   const mine=ushapes.map(u=>`<button class="bb${'u:'+u.id===cur?' on':''}" data-uk="${esc(u.id)}" aria-label="${esc(u.n||'내 도형')}" title="${esc(u.n||'내 도형')}${u.img?' (그림 도장)':''}">${u.img?'<img alt="">':'<canvas width="68" height="52"></canvas>'}</button>`).join('');
   m.innerHTML=`<div class="bsec">${L.length?'고른 도형 모양 바꾸기':'도형 모양'}</div><div class="sgrid">${SHAPES.map(([k,l])=>`<button class="bb${k===cur?' on':''}" data-sk="${k}" aria-label="${l}" title="${l}"><canvas width="68" height="52"></canvas></button>`).join('')}</div>
   <div class="bsec">내 도형</div><div class="ugrid" id="ugrid">${mine||'<div class="uempty">펜으로 그린 것을 고른 뒤 아래 단추를 누르거나, SVG·PNG 파일을 가져와 보세요.</div>'}</div>
-  <div class="frow"><button class="chip" data-uact="draw"${hasStroke?'':' disabled title="먼저 선택 도구로 그린 것을 고르세요"'}>고른 그림을 도형으로</button><button class="chip" data-uact="file">파일에서 가져오기</button>${ushapes.length?'<button class="chip" data-uact="mg">정리</button>':''}</div>
+  <div class="frow"><button class="chip" data-uact="draw"${hasStroke?'':' disabled title="먼저 선택 도구로 그린 것을 고르세요"'}>고른 그림을 도형으로</button><button class="chip" data-uact="file">파일에서 가져오기</button><button class="chip" data-uact="web">인터넷에서 찾기</button>${ushapes.length?'<button class="chip" data-uact="mg">정리</button>':''}</div>
   <div class="bsec">채우기</div><div class="frow">${[['none','선만'],['light','연하게'],['solid','채우기']].map(([f,l])=>`<button class="chip${f===cf?' on':''}" data-sf="${f}"${f===cf?' style="border-color:var(--acc);color:var(--acc)"':''}>${l}</button>`).join('')}</div>`;
   const thumb=(b,k)=>{const x=b.querySelector('canvas').getContext('2d');x.setTransform(2,0,0,2,0,0);let w=26,h=18;const d=UDEF.get(k);if(d){const ar=d.a||1;if(ar>w/h)h=w/ar;else w=h*ar}shapePath(x,k,4+(26-w)/2,4+(18-h)/2,w,h);x.lineWidth=1.6;x.lineJoin='round';x.strokeStyle=colr('ink');x.globalAlpha=.15;x.fillStyle=colr('blue');x.fill();x.globalAlpha=1;x.stroke()};
   m.querySelectorAll('[data-sk]').forEach(b=>thumb(b,b.dataset.sk));
   m.querySelectorAll('[data-uk]').forEach(b=>{const u=ushapes.find(v=>v.id===b.dataset.uk);if(!u)return;if(u.img)mediaImg(u.img).then(im=>{if(im)b.querySelector('img').src=im.src});else thumb(b,'u:'+u.id)});m.hidden=false}
 $('#shapepop').addEventListener('click',async e=>{const ua=e.target.closest('[data-uact]'),uk=e.target.closest('[data-uk]');
-  if(ua){e.stopPropagation();const a=ua.dataset.uact;if(a==='draw'){strokesToShape();openShapePop()}else if(a==='file'){const inp=document.createElement('input');inp.type='file';inp.accept='.svg,image/svg+xml,image/png,image/jpeg,image/webp,image/gif';inp.multiple=true;inp.onchange=()=>{if(inp.files.length)importShapeFiles([...inp.files])};inp.click()}else if(a==='mg'){$('#ugrid').classList.toggle('mg');ua.textContent=$('#ugrid').classList.contains('mg')?'정리 끝':'정리';if($('#ugrid').classList.contains('mg'))toast('목록에서 뺄 도형을 누르세요')}return}
+  if(ua){e.stopPropagation();const a=ua.dataset.uact;if(a==='web'){openWebPop();return}if(a==='draw'){strokesToShape();openShapePop()}else if(a==='file'){const inp=document.createElement('input');inp.type='file';inp.accept='.svg,image/svg+xml,image/png,image/jpeg,image/webp,image/gif';inp.multiple=true;inp.onchange=()=>{if(inp.files.length)importShapeFiles([...inp.files])};inp.click()}else if(a==='mg'){$('#ugrid').classList.toggle('mg');ua.textContent=$('#ugrid').classList.contains('mg')?'정리 끝':'정리';if($('#ugrid').classList.contains('mg'))toast('목록에서 뺄 도형을 누르세요')}return}
   if(uk){e.stopPropagation();const u=ushapes.find(v=>v.id===uk.dataset.uk);if(!u)return;
     if($('#ugrid').classList.contains('mg')){const ok=await modal({title:'내 도형에서 뺄까요?',body:`"${u.n||'내 도형'}"을(를) 목록에서 지워요. 이미 노트에 그린 도형은 그대로 남아요.`,ok:'빼기',danger:true});if(ok){ushapes=ushapes.filter(v=>v!==u);saveUShapes()}openShapePop();$('#ugrid')?.classList.add('mg');return}
     if(u.img){const im=await mediaImg(u.img);if(!im)return toast('그림을 불러오지 못했어요');pre=ser();const c=viewC(),w=Math.min(240,W*.5)/cam.z,h=w/(u.a||1),it={id:uid(),type:'image',x:c.x-w/2,y:c.y-h/2,w,h,mid:u.img};note.items.push(it);sel=new Set([it.id]);commit();$('#shapepop').hidden=true;return}
@@ -1344,6 +1347,41 @@ $('#shapepop').addEventListener('click',async e=>{const ua=e.target.closest('[da
   const k=e.target.closest('[data-sk]'),f=e.target.closest('[data-sf]');if(!k&&!f)return;e.stopPropagation();const L=selItems().filter(isShape);
   if(L.length){pre=ser();for(const it of L){if(it.type!=='shape'){it.type='shape'}if(k){it.kind=k.dataset.sk;delete it.ud}else it.fill=f.dataset.sf;it._k=null}commit()}
   if(k)shapeKind=k.dataset.sk;if(f)shapeFill=f.dataset.sf;IDB.kput('shape',{k:shapeKind,f:shapeFill}).catch(()=>{});drawShapeIcon();if(k&&!L.length){$('#shapepop').hidden=true;if(tool!=='shape')setTool('shape');toast(SHAPES.find(x=>x[0]===shapeKind)[1]+' · 끌어서 그리거나 탭하세요')}else openShapePop()});
+/* ---------- emoji & icons from the internet (Iconify) ---------- */
+const ICO='https://api.iconify.design',WEBSETS={emoji:'fluent-emoji-flat,noto,twemoji',icon:'mdi,ph,tabler,material-symbols,game-icons'};
+const WEBQ=[['웃음','smile'],['하트','heart'],['별','star'],['체크','check'],['화살표','arrow'],['말풍선','speech'],['꽃','flower'],['고양이','cat'],['강아지','dog'],['해','sun'],['구름','cloud'],['비','rain'],['책','book'],['연필','pencil'],['음식','food'],['과일','fruit'],['집','house'],['사람','person'],['음악','music'],['전구','bulb'],['시계','clock'],['불','fire'],['트로피','trophy'],['왕관','crown']];
+const KO={웃음:'smiling|smile|grinning',웃는:'smiling|smile',미소:'smiling|smile',얼굴:'face',행복:'happy',슬픔:'sad',슬픈:'sad',울음:'cry',화남:'angry',화난:'angry',놀람:'surprised',사랑:'love',하트:'heart',마음:'heart',별:'star',반짝:'sparkles',체크:'check|tick',확인:'check',엑스:'cross',화살표:'arrow',위:'up',아래:'down',왼쪽:'left',오른쪽:'right',말풍선:'speech|balloon|chat',대화:'chat',생각:'thought',질문:'question',물음표:'question',느낌표:'exclamation',경고:'warning',꽃:'flower',장미:'rose',나무:'tree',잎:'leaf',풀:'grass',고양이:'cat',강아지:'dog',개:'dog',토끼:'rabbit',곰:'bear',새:'bird',물고기:'fish',돼지:'pig',소:'cow',말:'horse',사자:'lion',호랑이:'tiger',원숭이:'monkey',펭귄:'penguin',나비:'butterfly',벌:'bee',동물:'animal|paw|cat',해:'sun',태양:'sun',달:'moon',구름:'cloud',비:'rain',눈:'snow',눈사람:'snowman',번개:'lightning',무지개:'rainbow',우산:'umbrella',날씨:'weather|sun|cloud',불:'fire',물:'water',책:'book',공책:'notebook',연필:'pencil',펜:'pen',가방:'bag',학교:'school',공부:'study|book|school',컴퓨터:'computer',전화:'phone',핸드폰:'phone',편지:'mail',메일:'mail',시계:'clock',달력:'calendar',돈:'money',선물:'gift',케이크:'cake',생일:'birthday',파티:'party',풍선:'balloon',음식:'food|pizza|hamburger',밥:'rice',빵:'bread',과일:'fruit|apple|grapes',사과:'apple',바나나:'banana',딸기:'strawberry',포도:'grape',커피:'coffee',차:'car',자동차:'car',버스:'bus',기차:'train',비행기:'airplane',배:'ship',자전거:'bicycle',집:'house',건물:'building',병원:'hospital',사람:'person|people|man',아기:'baby',아이:'child',가족:'family',손:'hand',엄지:'thumbs',박수:'clap',음악:'music',노래:'music',전구:'bulb|lightbulb|light',아이디어:'idea',열쇠:'key',자물쇠:'lock',트로피:'trophy',메달:'medal',왕관:'crown',깃발:'flag',축구:'soccer',농구:'basketball',야구:'baseball',게임:'game',카메라:'camera',사진:'photo',영화:'movie',지구:'earth',지도:'map',산:'mountain',바다:'ocean',크리스마스:'christmas',할로윈:'halloween',유령:'ghost',로봇:'robot',외계인:'alien',로켓:'rocket',원:'circle',네모:'square',세모:'triangle',삼각형:'triangle'};
+let webMode='emoji',webQ='',webRes=[],webSeq=0,webMsg='';
+function koEn(q){q=q.trim();if(!/[가-힣]/.test(q))return q;const o=[];for(const w0 of q.split(/\s+/)){const w=w0.replace(/(이|가|을|를|은|는|의|들)$/,'');const t=KO[w0]||KO[w]||Object.keys(KO).find(k=>k.length>1&&w.includes(k))&&KO[Object.keys(KO).find(k=>k.length>1&&w.includes(k))];if(t)o.push(t)}return o.join(' ')}
+const webImg=id=>{const[p,n]=id.split(':');return`${ICO}/${p}/${n}.svg?height=64${webMode==='icon'?'&color='+encodeURIComponent(colr('ink')):''}`};
+function openWebPop(){const m=$('#shapepop');hidePops();
+  m.innerHTML=`<div class="bsec" style="display:flex;align-items:center;gap:8px"><button class="chip" data-wact="back">← 도형</button><span>인터넷에서 찾기</span></div>
+  <div class="frow">${[['emoji','이모지 (컬러)'],['icon','아이콘 (선 도형)']].map(([k,l])=>`<button class="chip${k===webMode?' on':''}" data-wmode="${k}"${k===webMode?' style="border-color:var(--acc);color:var(--acc)"':''}>${l}</button>`).join('')}</div>
+  <div class="frow"><input id="webQ" type="search" enterkeyhint="search" placeholder="예: 고양이, 하트, smile" value="${esc(webQ)}" style="flex:1;min-width:0"><button class="chip" data-wact="go">찾기</button></div>
+  <div class="wq">${WEBQ.map(([k,e])=>`<button class="chip" data-wq="${k}">${k}</button>`).join('')}</div>
+  <div class="ugrid wgrid" id="wgrid">${webRes.length?webRes.map(id=>`<button class="bb" data-wi="${esc(id)}" title="${esc(id.split(':')[1].replace(/-/g,' '))}"><img alt="" loading="lazy" src="${esc(webImg(id))}"></button>`).join(''):`<div class="uempty">${esc(webMsg||'낱말을 넣거나 위의 단추를 눌러 찾아보세요. 고르면 내 도형에 저장되고 바로 쓸 수 있어요.')}</div>`}</div>
+  <div class="uempty" style="font-size:12px">${webMode==='emoji'?'이모지는 그림 도장으로 노트에 붙어요':'아이콘은 선 도형이 되어 색·채우기·글자를 바꿀 수 있어요'} · 그림 출처: Iconify (Fluent Emoji, Noto, Twemoji, Material, Phosphor, Tabler, Game Icons)</div>`;
+  m.hidden=false;m.scrollTop=0}
+async function webSearch(q){webQ=q;const en=koEn(q);webRes=[];if(!q.trim()){webMsg='';openWebPop();return}if(!en){webMsg=`"${q}"은(는) 아직 모르는 낱말이에요 · 영어로 찾아보세요 (예: cat, heart)`;openWebPop();return}
+  const my=++webSeq;webMsg='찾는 중…';openWebPop();
+  const W=en.split(/\s+/).map(w=>w.split('|')),tries=[...new Set([0,1,2].map(i=>W.map(a=>a[Math.min(i,a.length-1)]).join(' ')))];
+  try{for(const t of tries){const r=await fetch(`${ICO}/search?query=${encodeURIComponent(t)}&limit=64&prefixes=${WEBSETS[webMode]}`);if(!r.ok)throw 0;const j=await r.json();if(my!==webSeq)return;webRes=(j.icons||[]).slice(0,63);if(webRes.length)break}webMsg=webRes.length?'':`"${q}" 결과가 없어요 · 다른 낱말이나 영어로 찾아보세요`}
+  catch(e){if(my!==webSeq)return;webMsg='인터넷에 연결되지 않았어요 · 연결을 확인해 주세요'}
+  if(!$('#shapepop').hidden&&$('#wgrid'))openWebPop()}
+async function webPick(id){const[p,n]=id.split(':'),nm=n.replace(/-/g,' ').slice(0,30);let u=ushapes.find(v=>v.src===id+'|'+webMode);
+  try{if(!u){toast('불러오는 중…');const r=await fetch(`${ICO}/${p}/${n}.svg?height=512`);if(!r.ok)throw 0;const txt=await r.text();
+      if(webMode==='icon'){const d=svgToShape(txt);if(!d)throw 0;u=addUShape({n:nm,d,src:id+'|icon'})}
+      else{const url=URL.createObjectURL(new Blob([txt],{type:'image/svg+xml'}));let im;try{im=await loadImg(url)}finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}const w=im.naturalWidth||512,h=im.naturalHeight||512,k=256/Math.max(w,h),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const mid=await storeMedia(c.toDataURL('image/png'));u=addUShape({n:nm,img:mid,a:Math.round(w/h*1000)/1000,src:id+'|emoji'})}}
+  }catch(e){toast('그림을 불러오지 못했어요 · 인터넷 연결을 확인해 주세요');return}
+  if(u.img){const im=await mediaImg(u.img);if(!im)return toast('그림을 불러오지 못했어요');pre=ser();const c=viewC(),w=Math.min(140,W*.35)/cam.z,h=w/(u.a||1),it={id:uid(),type:'image',x:c.x-w/2,y:c.y-h/2,w,h,mid:u.img};note.items.push(it);sel=new Set([it.id]);if(tool!=='select')setTool('select');commit();$('#shapepop').hidden=true;toast(nm+' · 내 도형에도 저장했어요');return}
+  const k='u:'+u.id,L=selItems().filter(isShape);if(L.length){pre=ser();for(const it of L){it.type='shape';it.kind=k;it.ud=u.d;it._k=null}commit();$('#shapepop').hidden=true;toast(nm+'(으)로 바꿨어요');return}
+  shapeKind=k;IDB.kput('shape',{k:shapeKind,f:shapeFill}).catch(()=>{});drawShapeIcon();$('#shapepop').hidden=true;if(tool!=='shape')setTool('shape');toast(nm+' · 끌어서 그리거나 탭하세요 · 내 도형에도 저장했어요')}
+$('#shapepop').addEventListener('click',e=>{const a=e.target.closest('[data-wact]'),md=e.target.closest('[data-wmode]'),q=e.target.closest('[data-wq]'),wi=e.target.closest('[data-wi]');if(!a&&!md&&!q&&!wi)return;e.stopPropagation();
+  if(a){if(a.dataset.wact==='back')openShapePop();else webSearch($('#webQ').value);return}
+  if(md){webMode=md.dataset.wmode;webSearch(webQ);return}
+  if(q){webSearch(q.dataset.wq);return}
+  if(wi)webPick(wi.dataset.wi)});
+$('#shapepop').addEventListener('keydown',e=>{if(e.target.id==='webQ'&&e.key==='Enter'){e.preventDefault();webSearch(e.target.value)}e.stopPropagation()});
 
 /* ---------- brushes ---------- */
 const BRUSHES=[['ball','볼펜'],['fountain','만년필'],['brush','붓'],['pencil','연필'],['marker','마커'],['crayon','크레용'],['spray','에어브러시'],['dash','점선'],['neon','네온'],['rainbow','무지개']];
