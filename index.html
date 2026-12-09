@@ -58,6 +58,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:c
 .tb.pri{background:var(--acc);color:var(--acc-ink)}.tb.dan{background:var(--danger);color:#fff}
 .tb.del{color:var(--danger)}
 #zoom{position:fixed;z-index:9;right:max(10px,env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top));display:flex;align-items:center;background:var(--chrome);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh)}
+#schbar{position:fixed;z-index:9;left:max(10px,env(safe-area-inset-left));top:calc(62px + env(safe-area-inset-top));max-width:calc(100vw - 190px);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}#schbar[hidden]{display:none}#schbar .chip{flex:none;background:var(--chrome);box-shadow:var(--sh);height:34px;display:inline-flex;align-items:center;gap:6px}#schbar .chip.on{border-color:var(--acc);color:var(--acc);font-weight:600}#schbar i{width:10px;height:10px;border-radius:50%;display:inline-block}body.finding #schbar{display:none}
 #zoom .ib{width:36px;height:36px}#zv{border:0;background:transparent;font-size:13px;min-width:52px;height:36px;font-variant-numeric:tabular-nums}
 #hint{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);color:var(--mute);text-align:center;pointer-events:none;font-size:16px;line-height:1.6;width:min(360px,80vw);text-wrap:balance}
 #hint b{display:block;color:var(--ink);font-size:22px;margin-bottom:6px}
@@ -113,7 +114,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:c
 #pres{position:fixed;z-index:12;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--gap) + env(safe-area-inset-bottom));display:none;align-items:center;gap:4px;padding:5px;background:var(--chrome);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
 #pc{min-width:64px;text-align:center;font-variant-numeric:tabular-nums;font-size:14px}
 body.pres #pres{display:flex}
-body.pres header,body.pres #tools,body.pres #ctx,body.pres #zoom,body.pres #hint{display:none}
+body.pres header,body.pres #tools,body.pres #ctx,body.pres #zoom,body.pres #schbar,body.pres #hint{display:none}
 #modal{position:fixed;inset:0;z-index:50;background:rgba(10,15,25,.4);display:grid;place-items:center;padding:16px}
 #modal[hidden]{display:none}
 .box{background:var(--paper);border-radius:18px;padding:20px;width:min(440px,100%);box-shadow:var(--sh);max-height:86vh;overflow-y:auto;touch-action:pan-y}
@@ -233,6 +234,7 @@ body.finding #zoom{display:none}body.pres #find{display:none}
 </header>
 
 <div id="find" hidden role="search"><input id="fq" type="search" placeholder="PDF·노트 안에서 찾기" aria-label="찾을 단어" enterkeyhint="search"><span id="fn" aria-live="polite"></span><button class="ib" id="fPrev" data-i="up" aria-label="이전 결과"></button><button class="ib" id="fNext" data-i="down" aria-label="다음 결과"></button><button class="ib" id="fClose" data-i="close" aria-label="찾기 닫기"></button></div>
+<div id="schbar" hidden aria-label="스케줄"></div>
 <div id="zoom"><button class="ib" id="zm" data-i="minus" aria-label="축소"></button><button id="zv" aria-label="전체 보기">100%</button><button class="ib" id="zp" data-i="plus" aria-label="확대"></button></div>
 
 <nav id="tools" aria-label="도구">
@@ -411,11 +413,11 @@ function grid(){let s=24;while(s*cam.z<14)s*=2;while(s*cam.z>56)s/=2;const z=cam
 function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function scene(c,cx,cy,sc,vw,vh,o={}){
   const pr=!!o.print,L=note.items,M=new Map(L.map(i=>[i.id,i])),MI=mindInfo();MMAP=M;DX=cx;DY=cy;CSC=sc;c.setTransform(sc,0,0,sc,0,0);
-  const vis=it=>{if(MI.hid.has(it.id))return false;const b=bb(it);return b.x<cx+vw&&b.x+b.w>cx&&b.y<cy+vh&&b.y+b.h>cy};
+  const vis=it=>{if(MI.hid.has(it.id)||schHid(it))return false;const b=bb(it);return b.x<cx+vw&&b.x+b.w>cx&&b.y<cy+vh&&b.y+b.h>cy};
   if(!o.noFrames&&!pr){const fo=frames();for(const it of fo)if(vis(it))dFrame(c,it,fo.indexOf(it)+1,o.z||1)}
   for(const it of L)if(it.type==='calendar'&&vis(it))dCalendar(c,it,pr);
   for(const it of L)if((it.type==='image'||it.type==='video')&&vis(it)){if(it.type==='image')dImage(c,it);else dVideo(c,it,pr)}
-  for(const it of L)if(it.parent&&EDG(it)&&!MI.hid.has(it.id)){const p=M.get(it.parent);if(p&&p.type!=='frame')dEdge(c,p,it,pr)}
+  for(const it of L)if(it.parent&&EDG(it)&&!MI.hid.has(it.id)&&!schHid(it)){const p=M.get(it.parent);if(p&&p.type!=='frame')dEdge(c,p,it,pr)}
   for(const it of L)if(it.type==='branch'&&vis(it))dBranch(c,it,pr);
   for(const it of L){if((it.id===editing&&(it.type==='text'||it.type==='mind'))||it.type==='frame'||it.type==='group'||it.type==='image'||it.type==='video'||it.type==='calendar'||it.type==='branch'||!vis(it))continue;
     if(it.type==='stroke')dStroke(c,it,pr);else if(it.type==='text')dText(c,it,pr);else if(it.type==='mind')dMind(c,it,pr);else if(it.type==='audio')dAudio(c,it,pr);else dShape(c,it,pr)}
@@ -532,8 +534,8 @@ async function cloudInit(){
 /* ---------- history ---------- */
 function HS(){let h=hist.get(note.id);if(!h){h={u:[],r:[]};hist.set(note.id,h)}return h}
 function updUR(){const h=note?HS():{u:[],r:[]};$('#bUndo').disabled=!h.u.length;$('#bRedo').disabled=!h.r.length}
-function commit(){if(pre!==null){const now=ser();if(now!==pre){const h=HS();h.u.push(pre);if(h.u.length>80)h.u.shift();h.r=[];dirty()}}pre=null;updUR();updCtx();req()}
-function restore(s){note.items=JSON.parse(s);for(const id of[...sel])if(!byId(id))sel.delete(id);dirty();updUR();updCtx();req()}
+function commit(){schTagNew();if(pre!==null){const now=ser();if(now!==pre){const h=HS();h.u.push(pre);if(h.u.length>80)h.u.shift();h.r=[];dirty()}}pre=null;updUR();updCtx();updSch();req()}
+function restore(s){note.items=JSON.parse(s);schReset();for(const id of[...sel])if(!byId(id))sel.delete(id);dirty();updUR();updCtx();req()}
 function undo(){if(editing)commitEdit();const h=HS();if(!h.u.length)return;h.r.push(ser());restore(h.u.pop())}
 function redo(){if(editing)commitEdit();const h=HS();if(!h.r.length)return;h.u.push(ser());restore(h.r.pop())}
 
@@ -541,7 +543,7 @@ function redo(){if(editing)commitEdit();const h=HS();if(!h.r.length)return;h.u.p
 function segD(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=clamp(t,0,1);return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
 function nearStroke(it,x,y,r){const p=it.pts;if(p.length===3)return Math.hypot(x-p[0],y-p[1])<r;for(let i=3;i<p.length;i+=3)if(segD(x,y,p[i-3],p[i-2],p[i],p[i+1])<r)return true;return false}
 function hit(x,y){const tol=8/cam.z,L=note.items,HD=mindInfo().hid;
-  for(const pass of[0,1])for(let i=L.length-1;i>=0;i--){const it=L[i];if(it.type==='frame'||it.type==='group'||HD.has(it.id)||(pass===0)===(it.type==='image'||it.type==='video'||it.type==='calendar'))continue;const b=bb(it);if(x<b.x-tol||x>b.x+b.w+tol||y<b.y-tol||y>b.y+b.h+tol)continue;if(it.type==='stroke'&&!nearStroke(it,x,y,it.w*(BP[it.b]||1)/2+tol))continue;if(it.type==='branch'&&!nearStroke(it,x,y,it.w/2+(it.text?26*SC(it):0)+tol))continue;if(txTf(it)&&!txInside(it,x,y,tol))continue;return it}
+  for(const pass of[0,1])for(let i=L.length-1;i>=0;i--){const it=L[i];if(it.type==='frame'||it.type==='group'||HD.has(it.id)||schHid(it)||(pass===0)===(it.type==='image'||it.type==='video'||it.type==='calendar'))continue;const b=bb(it);if(x<b.x-tol||x>b.x+b.w+tol||y<b.y-tol||y>b.y+b.h+tol)continue;if(it.type==='stroke'&&!nearStroke(it,x,y,it.w*(BP[it.b]||1)/2+tol))continue;if(it.type==='branch'&&!nearStroke(it,x,y,it.w/2+(it.text?26*SC(it):0)+tol))continue;if(txTf(it)&&!txInside(it,x,y,tol))continue;return it}
   for(let i=L.length-1;i>=0;i--){const it=L[i];if(it.type!=='frame')continue;const lab=y>=it.y-22/cam.z&&y<=it.y&&x>=it.x&&x<=it.x+180/cam.z,inO=x>=it.x-tol&&x<=it.x+it.w+tol&&y>=it.y-tol&&y<=it.y+it.h+tol,inI=x>it.x+tol&&x<it.x+it.w-tol&&y>it.y+tol&&y<it.y+it.h-tol;if(lab||(inO&&!inI))return it}
   return null}
 function calSel(){if(sel.size!==1||pres)return null;const it=byId([...sel][0]);return it&&((it.type==='text'&&it.cal)||it.type==='image')&&it.id!==editing?it:null}
@@ -693,10 +695,11 @@ function ctxList(L){const G=selGroup(),one=G||(L.length===1?L[0]:null),b=[];
   if(L.some(i=>i.type==='stroke'))b.push(['recog','rect','도형으로 바꾸기'],['toshape','rect','내 도형에 넣기']);
   if(ai&&L.some(i=>i.type==='stroke'))b.push(['ocr','ai','글씨 인식']);
   if(L.some(i=>i.text&&i.text.trim()))b.push(['speak','speak','읽기']);
+  if(L.some(i=>i.type!=='calendar')&&(note.items.some(i=>i.type==='calendar')||scheds.length))b.push(['sched','calendar',(one&&one.sg)?'스케줄: '+one.sg:'스케줄']);
   b.push(['dup','copy','복제'],['front','up','맨 앞'],['del','trash','삭제']);return b}
 $('#ctx').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)doCtx(b.dataset.a)});
 function doCtx(a){if(editing)commitEdit();const L=selItems(),one=selGroup()||L[0];if(!one)return;
-  if(a==='group'){groupSel();return}if(a==='ungroup'){ungroup(one);return}if(a==='txlook'){openTxPop('sel');return}if(a==='mmsty'){openMMPop();return}if(one.type==='calendar'&&/^(calp|caln|calt|cv[dwmy])$/.test(a)){if(a==='calp'||a==='caln'){const d=a==='caln'?1:-1;calGo(one.ck,calShift(one.ck,one.d,d),one,d)}else if(a==='calt')calGo(one.ck,dStr(new Date()),one,dPar(calKey(one.ck,dStr(new Date())))>dPar(one.d)?1:-1);else{const k=a[2];calGo(k,k==='d'&&one.ck!=='d'?(calKey(one.ck,dStr(new Date()))===calKey(one.ck,one.d)?dStr(new Date()):calKey(one.ck,one.d)):one.d,one,0)}return}if(a==='multi'){addMode=!addMode;updCtx();toast(addMode?'탭할 때마다 하나씩 더 고르거나 빼요':'여러 개 고르기를 마쳤어요');return}
+  if(a==='group'){groupSel();return}if(a==='ungroup'){ungroup(one);return}if(a==='txlook'){openTxPop('sel');return}if(a==='mmsty'){openMMPop();return}if(a==='sched'){schPickFor();return}if(one.type==='calendar'&&/^(calp|caln|calt|cv[dwmy])$/.test(a)){if(a==='calp'||a==='caln'){const d=a==='caln'?1:-1;calGo(one.ck,calShift(one.ck,one.d,d),one,d)}else if(a==='calt')calGo(one.ck,dStr(new Date()),one,dPar(calKey(one.ck,dStr(new Date())))>dPar(one.d)?1:-1);else{const k=a[2];calGo(k,k==='d'&&one.ck!=='d'?(calKey(one.ck,dStr(new Date()))===calKey(one.ck,one.d)?dStr(new Date()):calKey(one.ck,one.d)):one.d,one,0)}return}if(a==='multi'){addMode=!addMode;updCtx();toast(addMode?'탭할 때마다 하나씩 더 고르거나 빼요':'여러 개 고르기를 마쳤어요');return}
   switch(a){
     case'child':pre=ser();addChild(one);break;case'sib':pre=ser();addSibling(one);break;case'edit':startEdit(one);break;
     case'big':case'small':pre=ser();one.size=clamp((one.size||18)+(a==='big'?4:-4),10,96);commit();break;
@@ -967,7 +970,7 @@ document.addEventListener('fullscreenchange',()=>{setTimeout(resize,50)});
 /* ---------- notes ---------- */
 const fmt=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString('ko-KR',{month:'long',day:'numeric'})};
 function newNote(silent,f){const d=new Date();const n={id:uid(),title:`${d.getMonth()+1}월 ${d.getDate()}일 노트`,updated:Date.now(),items:[],cam:null,bg:{...defBg}};if(f&&folders.some(x=>x.id===f))n.f=f;notes.push(n);if(!silent){openNote(n);IDB.put(plain(n)).catch(()=>{});if(cdb&&cuid)cloud(()=>pushNote(n))}return n}
-function openNote(n){if(editing)commitEdit();if(typeof closeFind==='function'&&!$('#find').hidden)closeFind();if(pres)endPres();pauseAll();note=n;updDark();sel.clear();cam=n.cam?{...n.cam}:{x:-W/2,y:-H/2,z:1};$('#title').value=n.title||'';updUR();updCtx();renderList();updZoom();req();if(!n.cam&&n.items.length)setTimeout(fitAll,30);try{IDB.kput('last',n.id).catch(()=>{})}catch(e){}}
+function openNote(n){if(editing)commitEdit();if(typeof closeFind==='function'&&!$('#find').hidden)closeFind();if(pres)endPres();pauseAll();note=n;updDark();sel.clear();cam=n.cam?{...n.cam}:{x:-W/2,y:-H/2,z:1};$('#title').value=n.title||'';updUR();updCtx();renderList();updZoom();schReset();req();if(!n.cam&&n.items.length)setTimeout(fitAll,30);try{IDB.kput('last',n.id).catch(()=>{})}catch(e){}}
 const fOf=n=>n.f&&folders.some(x=>x.id===n.f)?n.f:'';
 const fName=id=>(folders.find(x=>x.id===id)||{}).name||'';
 const fSort=()=>folders.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}));
@@ -1019,7 +1022,7 @@ $('#title').addEventListener('input',()=>{if(!note)return;note.title=$('#title')
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')$('#title').blur()});
 function drawer(o){$('#drawer').classList.toggle('open',o);$('#scrim').hidden=!o;if(o){renderList();status();checkVer()}}
 /* ---------- app version / refresh ---------- */
-const APPV='2026.12.09-4';
+const APPV='2026.12.09-5';
 $('#ver').textContent='버전 '+APPV;
 let verChecked=0;
 async function latestV(){const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)throw new Error('http');const m=(await r.text()).match(/const APPV='([^']+)'/);return m?m[1]:null}
@@ -1068,13 +1071,14 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#rmenu'))$('#r
 let tT=0;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{el.hidden=true},2600)}
 function modal({title,body='',input=null,ok='확인',cancel='취소',danger=false,html=''}){return new Promise(res=>{const m=$('#modal');
   m.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h3></h3><p></p>${html}${input!==null?'<input id="mi" type="text">':''}<div class="mr">${cancel?'<button class="tb" data-r="0"></button>':''}<button class="tb pri${danger?' dan':''}" data-r="1"></button></div></div>`;
-  m.querySelector('h3').textContent=title;m.querySelector('p').textContent=body;const bs=m.querySelectorAll('[data-r]');if(cancel)bs[0].textContent=cancel;bs[bs.length-1].textContent=ok;m.hidden=false;
+  m.querySelector('h3').textContent=title;m.querySelector('p').textContent=body;const bs=m.querySelectorAll('.mr [data-r]');if(cancel)bs[0].textContent=cancel;bs[bs.length-1].textContent=ok;m.hidden=false;
   const inp=m.querySelector('#mi');if(inp){inp.value=input;setTimeout(()=>{inp.focus();inp.select()},30)}else setTimeout(()=>bs[bs.length-1].focus(),30);
   const done=(r,v)=>{m.hidden=true;m.onclick=m.onkeydown=null;res(r&&v!==undefined?v:r?(inp?inp.value:true):(inp?null:false))};
   m.onclick=e=>{const b=e.target.closest('[data-r]');if(b)done(b.dataset.r==='1',b.dataset.v);else if(e.target===m)done(false)};m.onkeydown=e=>{if(e.key==='Enter'&&inp)done(true);if(e.key==='Escape')done(false)}})}
 function help(){modal({title:'사용법',cancel:null,ok:'알겠어요',html:`<dl>
 <dt>폴더</dt><dd>☰ 노트 목록 위쪽의 폴더+ 단추로 폴더를 만들어요 · 폴더 줄의 ＋로 그 폴더 안에 새 노트 · 노트 옆 폴더→ 단추(컴퓨터는 끌어다 놓기)로 다른 폴더로 옮기기 · 폴더 ⋯에서 이름 바꾸기·지우기(노트는 지워지지 않고 밖으로 나와요)</dd>
 <dt>달력</dt><dd>⋯ 메뉴나 카메라 단추의 '달력 넣기' → 하루·한 주·한 달·한 해 중에서 골라요 · 오늘 날짜의 달력 페이지가 노트에 생기고, 그 위에 펜·형광펜으로 쓰고 그리고, 글상자로 타이핑하고, 사진·녹음을 붙여 기록해요 · 달력 오른쪽 위 ‹ › 를 누르면 이전·다음 달력으로 가요(없으면 옆에 새로 만들어요) · 한 달·한 주 달력의 날짜를 두 번 누르면 그날의 하루 달력, 한 해 달력의 달을 두 번 누르면 그 달 달력으로 가요 · 달력을 골라 '오늘', '일·주·월·년 달력'으로도 옮겨 다녀요 · 달력을 끌면 안에 쓴 것도 함께 움직이고, 지우면 함께 지워져요(되돌리기 가능) · 빨간 날은 일요일과 공휴일이에요 · 신정·삼일절·어린이날·현충일·광복절·개천절·한글날·성탄절에 더해 설날·추석 연휴와 부처님오신날(음력)도 해마다 계산해서 보여 주고, 주말이나 다른 공휴일과 겹치면 대체공휴일도 표시해요 · 선거일 같은 임시 공휴일은 나오지 않아요</dd>
+<dt>스케줄</dt><dd>노트에 달력이 있으면 왼쪽 위에 스케줄 줄이 생겨요 · ＋를 눌러 이름을 직접 쓰고 색을 골라 스케줄을 만들어요(예: 수술 스케줄, 나의 일상) · 스케줄을 누르면 그 스케줄 기록만 보이고, 그 상태에서 달력 위에 쓰는 글씨·글상자·사진·녹음은 그 스케줄로 저장되며 펜 색도 스케줄 색으로 바뀌어요 · '통합'을 누르면 모든 스케줄이 함께 보여요 · 이미 쓴 기록은 골라서 아래 '스케줄'로 바꾸거나 뺄 수 있어요 · '편집'에서 이름·색을 바꾸거나 지워요(지워도 기록은 남아요) · 스케줄을 고른 채로 인쇄·저장하면 그 스케줄만 나와요</dd>
 <dt>글꼴</dt><dd>글상자(T)를 한 번 더 누르면 새 글상자의 글꼴·크기를 골라요 · 이미 쓴 글상자는 고른 뒤 아래 "글꼴·꾸미기"</dd>
 <dt>캘리그라피</dt><dd>붓 모양 단추(K)로 빈 곳을 눌러 쓰면 붓글씨 글상자가 생겨요 · 한 번 더 누르거나 글상자를 고르고 "캘리 꾸미기"로 붓글씨 11가지 글꼴, 그라데이션, 흰·검은 테두리, 그림자, 휘기, 자간, 들쭉날쭉, 글자 굵기(가늘게~두껍게)를 바꿔요 · 창 아래 미리 보기를 보며 고르고 확인 · 캘리 글상자를 고르면 네 모서리 점으로 크기, 위쪽 파란 점으로 회전, 네 변 가운데 막대로 가로·세로로만 늘이고 줄여서 글자를 길쭉하게·납작하게 · 그라데이션은 두 색을 직접 고르고 번짐·위치·방향(가로·세로·대각선)을 조절해요</dd>
 <dt>뒤로 가기</dt><dd>폰의 뒤로 가기 버튼은 열린 창·메뉴·노트 목록·편집을 하나씩 닫고 노트 화면으로 돌아와요 · 아무것도 열려 있지 않을 때 두 번 누르면 앱이 닫혀요</dd>
@@ -1515,7 +1519,7 @@ function dCalendar(c,it,pr){const[bw,bh]=CALB[it.ck],k=calK(it),ink=colr('ink',p
   const T=(s,x,y,sz,col,wt=400,al='left')=>{c.font=`${wt} ${sz}px ${FF}`;c.fillStyle=col;c.textAlign=al;c.fillText(s,x,y)};
   const dayCol=(d,s)=>holi(s)||d.getDay()===0?RED:d.getDay()===6?BLUE:ink;
   const mark=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=acc2;c.fill()};
-  c.fillStyle=acc2;rr(c,0,0,bw,8,4);c.fill();
+  c.fillStyle=acc2;rr(c,0,0,bw,8,4);c.fill();if(schCur&&!pr){c.font=`600 17px ${FF}`;const tw=c.measureText(schCur).width;c.globalAlpha=.14;c.fillStyle=schCol(schCur);rr(c,bw-176-tw-20,34,tw+24,32,16);c.fill();c.globalAlpha=1;T(schCur,bw-176-8,56,17,schCol(schCur),600,'right')}
   for(const p of calNavPts(it)){const px=(p.x-it.x)/k,py=(p.y-it.y)/k;c.beginPath();c.arc(px,py,22,0,7);c.fillStyle=pr||!dark?'#f1f3f6':'#2a2d33';c.fill();c.strokeStyle=ink;c.lineWidth=2.6;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(px+5*p.dir*-1,py-9);c.lineTo(px+5*p.dir,py);c.lineTo(px+5*p.dir*-1,py+9);c.stroke()}
   if(it.ck==='m'){const y=d0.getFullYear(),m=d0.getMonth();T(`${m+1}월`,36,70,46,ink,700);c.font=`700 46px ${FF}`;T(`${y}년`,36+c.measureText(`${m+1}월`).width+14,70,24,mute,500);
     const gx=28,gy=146,cw=(bw-56)/7,chh=(bh-28-gy)/6;WKD.forEach((n,i)=>T(n,gx+cw*i+cw/2,128,17,i===0?RED:i===6?BLUE:mute,600,'center'));
@@ -1549,6 +1553,33 @@ function calGo(ck,d,from,dir){const key=calKey(ck,d),ex=note.items.find(i=>i.typ
   toast(`${CALN[ck]} 달력을 만들었어요 · 펜·글상자·사진·녹음으로 기록하세요`)}
 async function insertCal(){const pm=modal({title:'달력 넣기',body:'어떤 달력을 넣을까요? 오늘 날짜로 만들어지고, 위쪽 ‹ › 로 이전·다음 달력을 이어서 만들 수 있어요.',html:`<div class="frow" style="justify-content:center;gap:8px;margin-top:6px">${[['d','하루'],['w','한 주'],['m','한 달'],['y','한 해']].map(([k,l])=>`<button class="tb pri" data-r="1" data-v="${k}" style="min-width:72px">${l}</button>`).join('')}</div>`,ok:'',cancel:'취소'});$('#modal .mr [data-r="1"]')?.remove();const v=await pm;
   if(!v||!CALB[v])return;if(tool!=='select')setTool('select');calGo(v,dStr(new Date()),null,0)}
+
+/* ---------- schedules: user-named tags on calendar records, view one or all ---------- */
+const SCHC=['#e03131','#2f9e44','#1c7ed6','#7048e8','#f08c00','#d6336c','#0c8599','#5c940d','#495057'];
+let scheds=[],schCur='',schKnown=new Set();
+const schHid=it=>!!(schCur&&it.sg&&it.sg!==schCur);
+function schCol(n){const s=scheds.find(x=>x.n===n);return s?s.c:SCHC[hsh(n)%SCHC.length]}
+function schAll(){const m=new Map(scheds.map(s=>[s.n,s]));for(const n of notes)for(const i of n.items||[])if(i.sg&&!m.has(i.sg))m.set(i.sg,{n:i.sg,c:schCol(i.sg)});return[...m.values()]}
+function schSave(){IDB.kput('sched',scheds).catch(()=>{});IDB.kput('schCur',schCur).catch(()=>{})}
+function schInCal(it){if(it.type==='calendar'||it.type==='frame'||it.type==='group')return false;const b=bb(it),cx=b.x+b.w/2,cy=b.y+b.h/2;return note.items.some(c=>c.type==='calendar'&&cx>c.x&&cx<c.x+c.w&&cy>c.y&&cy<c.y+c.h)}
+function schReset(){schKnown=new Set(note?note.items.map(i=>i.id):[]);updSch()}
+function schTagNew(){if(!note)return;for(const it of note.items){if(schKnown.has(it.id))continue;schKnown.add(it.id);if(schCur&&!it.sg&&schInCal(it))it.sg=schCur}}
+function updSch(){const b=$('#schbar');if(!b)return;const show=!!note&&!pres&&(note.items.some(i=>i.type==='calendar'||i.sg));b.hidden=!show;if(!show)return;const L=schAll();if(schCur&&!L.some(s=>s.n===schCur))schCur='';
+  b.innerHTML=`<button class="chip${!schCur?' on':''}" data-sv="">통합</button>${L.map(s=>`<button class="chip${schCur===s.n?' on':''}" data-sv="${esc(s.n)}"><i style="background:${esc(s.c)}"></i>${esc(s.n)}</button>`).join('')}<button class="chip" data-sa="add" aria-label="새 스케줄">＋</button>${L.length?'<button class="chip" data-sa="edit">편집</button>':''}`}
+async function schAsk(title,name,col){let c=col||SCHC[scheds.length%SCHC.length];const pm=modal({title,body:'스케줄 이름을 쓰고 색을 골라요.',input:name||'',ok:'저장',html:`<div class="frow" id="schcs" style="justify-content:center;margin:4px 0">${SCHC.map(x=>`<button class="pc${x===c?' on':''}" data-scc="${x}" style="background:${x}" aria-label="색 ${x}"></button>`).join('')}</div>`});
+  $('#schcs').addEventListener('click',e=>{const q=e.target.closest('[data-scc]');if(!q)return;c=q.dataset.scc;$('#schcs').querySelectorAll('[data-scc]').forEach(x=>x.classList.toggle('on',x===q))});const v=await pm;if(v==null||v===false)return null;const n=String(v).trim().slice(0,30);return n?{n,c}:null}
+function schSet(n){schCur=n;schSave();if(n)setColor(schCol(n),true);sel.clear();updCtx();updSch();req();toast(n?`${n}만 보여요 · 달력 위에 쓰는 것은 "${n}"(으)로 저장돼요`:'통합 · 모든 스케줄을 함께 보여요')}
+function schRenameAll(a,b){for(const n of notes){let ch=false;for(const i of n.items||[])if(i.sg===a){if(b)i.sg=b;else delete i.sg;ch=true}if(ch&&n!==note){IDB.put(plain(n)).catch(()=>{});if(cdb&&cuid)cloud(()=>pushNote(n))}}if(note)dirty()}
+async function schEdit(){const L=schAll();const pm=modal({title:'스케줄 편집',body:'고칠 스케줄을 고르세요.',ok:'',cancel:'닫기',html:`<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">${L.map(s=>`<button class="tb" data-r="1" data-v="${esc(s.n)}" style="justify-content:flex-start"><i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${esc(s.c)};margin-right:8px"></i>${esc(s.n)}</button>`).join('')}</div>`});$('#modal .mr [data-r="1"]')?.remove();const n=await pm;if(!n||n===true)return;
+  const s=L.find(x=>x.n===n);const pm2=modal({title:`"${n}"`,body:'이름·색을 바꾸거나 지울 수 있어요. 지우면 기록은 남고 스케줄 표시만 빠져요.',ok:'',cancel:'닫기',html:`<div class="frow" style="justify-content:center;gap:8px;margin-top:6px"><button class="tb pri" data-r="1" data-v="ren">이름·색 바꾸기</button><button class="tb dan" data-r="1" data-v="del">지우기</button></div>`});$('#modal .mr [data-r="1"]:not([data-v])')?.remove();const a=await pm2;
+  if(a==='ren'){const r=await schAsk('스케줄 바꾸기',n,s.c);if(!r)return;if(r.n!==n&&L.some(x=>x.n===r.n))return toast('같은 이름의 스케줄이 있어요');scheds=scheds.filter(x=>x.n!==n);scheds.push(r);if(r.n!==n){schRenameAll(n,r.n);if(schCur===n)schCur=r.n}schSave();updSch();req();toast('스케줄을 바꿨어요')}
+  else if(a==='del'){const ok=await modal({title:`"${n}" 스케줄을 지울까요?`,body:'이 스케줄로 쓴 기록은 지워지지 않고, 스케줄 표시만 빠져서 통합에서 보여요.',ok:'지우기',danger:true});if(!ok)return;scheds=scheds.filter(x=>x.n!==n);schRenameAll(n,null);if(schCur===n)schCur='';schSave();updSch();req();toast('스케줄을 지웠어요')}}
+async function schPickFor(){const L=schAll(),items=selItems().filter(i=>i.type!=='calendar');if(!items.length)return;const pm=modal({title:'스케줄 정하기',body:`고른 ${items.length}개를 어느 스케줄로 할까요?`,ok:'',cancel:'취소',html:`<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">${L.map(s=>`<button class="tb" data-r="1" data-v="${esc(s.n)}" style="justify-content:flex-start"><i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${esc(s.c)};margin-right:8px"></i>${esc(s.n)}</button>`).join('')}<button class="tb" data-r="1" data-v="__new">＋ 새 스케줄</button><button class="tb" data-r="1" data-v="__none">스케줄 빼기 (통합에만)</button></div>`});$('#modal .mr [data-r="1"]:not([data-v])')?.remove();let v=await pm;if(!v||v===true)return;
+  if(v==='__new'){const r=await schAsk('새 스케줄');if(!r)return;if(!L.some(x=>x.n===r.n)){scheds.push(r);schSave()}v=r.n}
+  pre=ser();const ids=moveSet();for(const it of note.items)if(ids.has(it.id)&&it.type!=='calendar'){if(v==='__none')delete it.sg;else it.sg=v}commit();updSch();toast(v==='__none'?'스케줄 표시를 뺐어요':`"${v}" 스케줄로 정했어요`)}
+$('#schbar').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if('sv'in b.dataset){schSet(b.dataset.sv);return}
+  if(b.dataset.sa==='add'){const r=await schAsk('새 스케줄');if(!r)return;if(schAll().some(x=>x.n===r.n)){schSet(r.n);return}scheds.push(r);schSave();schSet(r.n)}else if(b.dataset.sa==='edit')schEdit()});
+async function loadSched(){try{const l=await IDB.kget('sched');if(Array.isArray(l))scheds=l.filter(x=>x&&x.n);const c=await IDB.kget('schCur');if(typeof c==='string')schCur=c}catch(e){}updSch();req()}
 
 /* ---------- brushes ---------- */
 const BRUSHES=[['ball','볼펜'],['fountain','만년필'],['brush','붓'],['pencil','연필'],['marker','마커'],['crayon','크레용'],['spray','에어브러시'],['dash','점선'],['neon','네온'],['rainbow','무지개']];
@@ -1816,7 +1847,7 @@ resize();themeCheck();setWidth(4,true);setColor('ink');setTool('pen');
   try{const a=await IDB.kget('txDef');if(a&&a.size)txDef=a;const b2=await IDB.kget('calDef');if(b2&&b2.size)calDef={...b2,cal:b2.cal||{}}}catch(e){}
   try{if(await IDB.kget('autoShp'))autoShp=true}catch(e){}
   try{const w=await IDB.kget('width');if(w>0&&w<=40)setWidth(w,true)}catch(e){}
-  await loadFolders();
+  await loadFolders();await loadSched();
   try{const d=await IDB.kget('bg');if(d&&d.c)defBg={c:d.c,p:d.p||'dots'}}catch(e){}
   try{const b=await IDB.kget('brush');if(b){brush=b.b||'ball';pat=b.p||'star'}const sk=await IDB.kget('shape');if(sk){shapeKind=sk.k||'round';shapeFill=sk.f||'light';drawShapeIcon()}loadUShapes()}catch(e){}
   try{const r=await IDB.kget('recent');if(Array.isArray(r))recent=r.filter(isHex).slice(0,8);const c=await IDB.kget('color');if(c&&(isHex(c)||PAL[c]))setColor(c,true)}catch(e){}
