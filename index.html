@@ -1019,7 +1019,7 @@ $('#title').addEventListener('input',()=>{if(!note)return;note.title=$('#title')
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')$('#title').blur()});
 function drawer(o){$('#drawer').classList.toggle('open',o);$('#scrim').hidden=!o;if(o){renderList();status();checkVer()}}
 /* ---------- app version / refresh ---------- */
-const APPV='2026.12.09-3';
+const APPV='2026.12.09-4';
 $('#ver').textContent='버전 '+APPV;
 let verChecked=0;
 async function latestV(){const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)throw new Error('http');const m=(await r.text()).match(/const APPV='([^']+)'/);return m?m[1]:null}
@@ -1074,7 +1074,7 @@ function modal({title,body='',input=null,ok='확인',cancel='취소',danger=fals
   m.onclick=e=>{const b=e.target.closest('[data-r]');if(b)done(b.dataset.r==='1',b.dataset.v);else if(e.target===m)done(false)};m.onkeydown=e=>{if(e.key==='Enter'&&inp)done(true);if(e.key==='Escape')done(false)}})}
 function help(){modal({title:'사용법',cancel:null,ok:'알겠어요',html:`<dl>
 <dt>폴더</dt><dd>☰ 노트 목록 위쪽의 폴더+ 단추로 폴더를 만들어요 · 폴더 줄의 ＋로 그 폴더 안에 새 노트 · 노트 옆 폴더→ 단추(컴퓨터는 끌어다 놓기)로 다른 폴더로 옮기기 · 폴더 ⋯에서 이름 바꾸기·지우기(노트는 지워지지 않고 밖으로 나와요)</dd>
-<dt>달력</dt><dd>⋯ 메뉴나 카메라 단추의 '달력 넣기' → 하루·한 주·한 달·한 해 중에서 골라요 · 오늘 날짜의 달력 페이지가 노트에 생기고, 그 위에 펜·형광펜으로 쓰고 그리고, 글상자로 타이핑하고, 사진·녹음을 붙여 기록해요 · 달력 오른쪽 위 ‹ › 를 누르면 이전·다음 달력으로 가요(없으면 옆에 새로 만들어요) · 한 달·한 주 달력의 날짜를 두 번 누르면 그날의 하루 달력, 한 해 달력의 달을 두 번 누르면 그 달 달력으로 가요 · 달력을 골라 '오늘', '일·주·월·년 달력'으로도 옮겨 다녀요 · 달력을 끌면 안에 쓴 것도 함께 움직이고, 지우면 함께 지워져요(되돌리기 가능) · 빨간 날은 일요일과 양력 공휴일이에요(설날·추석 같은 음력 공휴일은 표시되지 않아요)</dd>
+<dt>달력</dt><dd>⋯ 메뉴나 카메라 단추의 '달력 넣기' → 하루·한 주·한 달·한 해 중에서 골라요 · 오늘 날짜의 달력 페이지가 노트에 생기고, 그 위에 펜·형광펜으로 쓰고 그리고, 글상자로 타이핑하고, 사진·녹음을 붙여 기록해요 · 달력 오른쪽 위 ‹ › 를 누르면 이전·다음 달력으로 가요(없으면 옆에 새로 만들어요) · 한 달·한 주 달력의 날짜를 두 번 누르면 그날의 하루 달력, 한 해 달력의 달을 두 번 누르면 그 달 달력으로 가요 · 달력을 골라 '오늘', '일·주·월·년 달력'으로도 옮겨 다녀요 · 달력을 끌면 안에 쓴 것도 함께 움직이고, 지우면 함께 지워져요(되돌리기 가능) · 빨간 날은 일요일과 공휴일이에요 · 신정·삼일절·어린이날·현충일·광복절·개천절·한글날·성탄절에 더해 설날·추석 연휴와 부처님오신날(음력)도 해마다 계산해서 보여 주고, 주말이나 다른 공휴일과 겹치면 대체공휴일도 표시해요 · 선거일 같은 임시 공휴일은 나오지 않아요</dd>
 <dt>글꼴</dt><dd>글상자(T)를 한 번 더 누르면 새 글상자의 글꼴·크기를 골라요 · 이미 쓴 글상자는 고른 뒤 아래 "글꼴·꾸미기"</dd>
 <dt>캘리그라피</dt><dd>붓 모양 단추(K)로 빈 곳을 눌러 쓰면 붓글씨 글상자가 생겨요 · 한 번 더 누르거나 글상자를 고르고 "캘리 꾸미기"로 붓글씨 11가지 글꼴, 그라데이션, 흰·검은 테두리, 그림자, 휘기, 자간, 들쭉날쭉, 글자 굵기(가늘게~두껍게)를 바꿔요 · 창 아래 미리 보기를 보며 고르고 확인 · 캘리 글상자를 고르면 네 모서리 점으로 크기, 위쪽 파란 점으로 회전, 네 변 가운데 막대로 가로·세로로만 늘이고 줄여서 글자를 길쭉하게·납작하게 · 그라데이션은 두 색을 직접 고르고 번짐·위치·방향(가로·세로·대각선)을 조절해요</dd>
 <dt>뒤로 가기</dt><dd>폰의 뒤로 가기 버튼은 열린 창·메뉴·노트 목록·편집을 하나씩 닫고 노트 화면으로 돌아와요 · 아무것도 열려 있지 않을 때 두 번 누르면 앱이 닫혀요</dd>
@@ -1487,6 +1487,25 @@ $('#mmpop').addEventListener('change',e=>{if(e.target.id==='mmcp'){pre=null;reco
 const CALB={d:[820,1060],w:[1120,720],m:[1120,860],y:[1120,1000]},CALN={d:'일',w:'주',m:'월',y:'년'},WKD=['일','월','화','수','목','금','토'];
 const HOLI={'01-01':'신정','03-01':'삼일절','05-05':'어린이날','06-06':'현충일','08-15':'광복절','10-03':'개천절','10-09':'한글날','12-25':'성탄절'};
 const p2=n=>String(n).padStart(2,'0'),dStr=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,dPar=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,(b||1)-1,c||1)};
+/* Korean public holidays: solar + lunar (Seollal, Buddha's Birthday, Chuseok) + substitute holidays */
+const LUNF=(()=>{try{const f=new Intl.DateTimeFormat('en-u-ca-dangi',{month:'numeric',day:'numeric',timeZone:'UTC'}),c=f.resolvedOptions().calendar;return c==='dangi'||c==='chinese'?f:null}catch(e){return null}})();
+const LUNT={2020:'0125,0430,1001',2021:'0212,0519,0921',2022:'0201,0508,0910',2023:'0122,0527,0929',2024:'0210,0515,0917',2025:'0129,0505,1006',2026:'0217,0524,0925',2027:'0207,0513,0915',2028:'0127,0502,1003',2029:'0213,0520,0922',2030:'0203,0509,0912',2031:'0123,0528,1001',2032:'0211,0516,0919',2033:'0131,0506,0908',2034:'0219,0525,0927',2035:'0208,0515,0916'};
+const holiCache=new Map();
+function holiY(y){if(holiCache.has(y))return holiCache.get(y);const H=new Map(),dd=(m,d)=>new Date(y,m,d),add=(d,n)=>{const k=dStr(d);if(!H.has(k))H.set(k,[]);H.get(k).push(n)},shift=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+  for(const[md,n]of Object.entries(HOLI))add(dPar(y+'-'+md),n);
+  let sol=null,bud=null,chu=null;
+  if(LUNF){for(let d=new Date(Date.UTC(y,0,1,12));d.getUTCFullYear()===y;d.setUTCDate(d.getUTCDate()+1)){const P={};for(const p of LUNF.formatToParts(d))P[p.type]=p.value;const md=P.month+'/'+P.day,g=dd(d.getUTCMonth(),d.getUTCDate());if(md==='1/1')sol=g;else if(md==='4/8')bud=g;else if(md==='8/15')chu=g}}
+  else if(LUNT[y]){const q=LUNT[y].split(',').map(v=>dd(+v.slice(0,2)-1,+v.slice(2)));[sol,bud,chu]=q}
+  const blocks=[];if(sol){add(shift(sol,-1),'설 연휴');add(sol,'설날');add(shift(sol,1),'설 연휴');blocks.push([shift(sol,-1),3])}
+  if(bud)add(bud,'부처님오신날');if(chu){add(shift(chu,-1),'추석 연휴');add(chu,'추석');add(shift(chu,1),'추석 연휴');blocks.push([shift(chu,-1),3])}
+  const isOff=d=>H.has(dStr(d)),wk=d=>d.getDay()===0||d.getDay()===6,sub=from=>{let d=from;for(let g=0;g<14;g++){if(!wk(d)&&!isOff(d)){add(d,'대체공휴일');return}d=shift(d,1)}};
+  const subs=new Map(),need=(key,from)=>{if(!subs.has(key)||subs.get(key)<from)subs.set(key,from)};if(y>=2014)for(const[st,n]of blocks)for(let i=0;i<n;i++){const d=shift(st,i);if(d.getDay()===0||H.get(dStr(d)).length>1)need(dStr(d),shift(st,n))}
+  const single=[['05-05',2014],['03-01',2022],['08-15',2021],['10-03',2021],['10-09',2021],['12-25',2023]];
+  for(const[md,from]of single){if(y<from)continue;const d=dPar(y+'-'+md);if(wk(d)||H.get(dStr(d)).length>1)need(dStr(d),shift(d,1))}
+  if(bud&&y>=2023&&(wk(bud)||H.get(dStr(bud)).length>1))need(dStr(bud),shift(bud,1));
+  [...subs.values()].sort((a,b)=>a-b).forEach(sub);
+  holiCache.set(y,H);return H}
+const holi=s=>{const L=holiY(+String(s).slice(0,4)).get(s);return L?[...new Set(L)].join('·'):''};
 function calKey(ck,s){const d=dPar(s);if(ck==='w')d.setDate(d.getDate()-d.getDay());else if(ck==='m')d.setDate(1);else if(ck==='y'){d.setMonth(0);d.setDate(1)}return dStr(d)}
 function calShift(ck,s,n){const d=dPar(calKey(ck,s));if(ck==='d')d.setDate(d.getDate()+n);else if(ck==='w')d.setDate(d.getDate()+7*n);else if(ck==='m')d.setMonth(d.getMonth()+n);else d.setFullYear(d.getFullYear()+n);return dStr(d)}
 const calK=it=>it.w/CALB[it.ck][0];
@@ -1494,7 +1513,7 @@ function calNavPts(it){const k=calK(it),bw=CALB[it.ck][0];return[{x:it.x+(bw-128
 function dCalendar(c,it,pr){const[bw,bh]=CALB[it.ck],k=calK(it),ink=colr('ink',pr),acc2=colr(it.color||'blue',pr),paper=pr||!dark?'#ffffff':'#1c1e22',line=pr||!dark?'#dfe3ea':'#3a3e46',mute=pr||!dark?'#8a9099':'#7d838d',RED='#e03131',BLUE='#1c7ed6',today=dStr(new Date()),d0=dPar(it.d);
   c.save();c.translate(X(it.x),Y(it.y));c.scale(k,k);rr(c,0,0,bw,bh,18);c.fillStyle=paper;c.fill();c.lineWidth=1.5;c.strokeStyle=line;c.stroke();c.textBaseline='alphabetic';
   const T=(s,x,y,sz,col,wt=400,al='left')=>{c.font=`${wt} ${sz}px ${FF}`;c.fillStyle=col;c.textAlign=al;c.fillText(s,x,y)};
-  const dayCol=(d,s)=>HOLI[s.slice(5)]||d.getDay()===0?RED:d.getDay()===6?BLUE:ink;
+  const dayCol=(d,s)=>holi(s)||d.getDay()===0?RED:d.getDay()===6?BLUE:ink;
   const mark=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=acc2;c.fill()};
   c.fillStyle=acc2;rr(c,0,0,bw,8,4);c.fill();
   for(const p of calNavPts(it)){const px=(p.x-it.x)/k,py=(p.y-it.y)/k;c.beginPath();c.arc(px,py,22,0,7);c.fillStyle=pr||!dark?'#f1f3f6':'#2a2d33';c.fill();c.strokeStyle=ink;c.lineWidth=2.6;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(px+5*p.dir*-1,py-9);c.lineTo(px+5*p.dir,py);c.lineTo(px+5*p.dir*-1,py+9);c.stroke()}
@@ -1502,13 +1521,13 @@ function dCalendar(c,it,pr){const[bw,bh]=CALB[it.ck],k=calK(it),ink=colr('ink',p
     const gx=28,gy=146,cw=(bw-56)/7,chh=(bh-28-gy)/6;WKD.forEach((n,i)=>T(n,gx+cw*i+cw/2,128,17,i===0?RED:i===6?BLUE:mute,600,'center'));
     c.strokeStyle=line;c.lineWidth=1;for(let i=0;i<=6;i++){c.beginPath();c.moveTo(gx,gy+chh*i);c.lineTo(bw-gx,gy+chh*i);c.stroke()}for(let i=1;i<7;i++){c.beginPath();c.moveTo(gx+cw*i,gy);c.lineTo(gx+cw*i,bh-28);c.stroke()}
     const st=new Date(y,m,1-new Date(y,m,1).getDay());for(let i=0;i<42;i++){const d=new Date(st.getFullYear(),st.getMonth(),st.getDate()+i),s=dStr(d),cx=gx+cw*(i%7),cy=gy+chh*Math.floor(i/7),out=d.getMonth()!==m;c.globalAlpha=out?.32:1;
-      if(s===today){mark(cx+22,cy+21,16);T(String(d.getDate()),cx+22,cy+28,19,'#fff',700,'center')}else T(String(d.getDate()),cx+12,cy+28,19,dayCol(d,s),600);const hn=HOLI[s.slice(5)];if(hn&&!out)T(hn,cx+44,cy+27,13,RED,500);c.globalAlpha=1}}
+      if(s===today){mark(cx+22,cy+21,16);T(String(d.getDate()),cx+22,cy+28,19,'#fff',700,'center')}else T(String(d.getDate()),cx+12,cy+28,19,dayCol(d,s),600);const hn=holi(s);if(hn&&!out)T(hn,cx+44,cy+27,13,RED,500);c.globalAlpha=1}}
   else if(it.ck==='w'){const st=dPar(calKey('w',it.d)),en=new Date(st.getFullYear(),st.getMonth(),st.getDate()+6),wn=Math.ceil((st.getDate()+new Date(st.getFullYear(),st.getMonth(),1).getDay())/7);
     T(`${st.getMonth()+1}월 ${['첫째','둘째','셋째','넷째','다섯째','여섯째'][wn-1]||wn+'번째'} 주`,36,70,40,ink,700);T(`${st.getFullYear()}. ${st.getMonth()+1}. ${st.getDate()} – ${en.getMonth()+1}. ${en.getDate()}`,36,104,19,mute,500);
     const gx=28,gy=126,cw=(bw-56)/7;for(let i=0;i<7;i++){const d=new Date(st.getFullYear(),st.getMonth(),st.getDate()+i),s=dStr(d),x=gx+cw*i;if(s===today){c.globalAlpha=.08;c.fillStyle=acc2;c.fillRect(x,gy,cw,bh-28-gy);c.globalAlpha=1}
-      T(WKD[i],x+12,gy+28,16,i===0?RED:i===6?BLUE:mute,600);if(s===today){mark(x+cw-28,gy+22,16);T(String(d.getDate()),x+cw-28,gy+29,19,'#fff',700,'center')}else T(String(d.getDate()),x+cw-14,gy+29,20,dayCol(d,s),700,'right');const hn=HOLI[s.slice(5)];if(hn)T(hn,x+12,gy+50,12,RED,500)}
+      T(WKD[i],x+12,gy+28,16,i===0?RED:i===6?BLUE:mute,600);if(s===today){mark(x+cw-28,gy+22,16);T(String(d.getDate()),x+cw-28,gy+29,19,'#fff',700,'center')}else T(String(d.getDate()),x+cw-14,gy+29,20,dayCol(d,s),700,'right');const hn=holi(s);if(hn)T(hn,x+12,gy+50,12,RED,500)}
     c.strokeStyle=line;c.lineWidth=1;for(let i=1;i<7;i++){c.beginPath();c.moveTo(gx+cw*i,gy);c.lineTo(gx+cw*i,bh-28);c.stroke()}c.beginPath();c.moveTo(gx,gy+60);c.lineTo(bw-gx,gy+60);c.stroke();c.globalAlpha=.55;for(let y=gy+60+44;y<bh-30;y+=44){c.setLineDash([3,6]);c.beginPath();c.moveTo(gx+8,y);c.lineTo(bw-gx-8,y);c.stroke()}c.setLineDash([]);c.globalAlpha=1}
-  else if(it.ck==='d'){const s=dStr(d0),hn=HOLI[s.slice(5)];T(`${d0.getFullYear()}년`,36,48,19,mute,500);T(`${d0.getMonth()+1}월 ${d0.getDate()}일`,36,92,40,s===today?acc2:ink,700);c.font=`700 40px ${FF}`;T(WKD[d0.getDay()]+'요일'+(hn?' · '+hn:''),36+c.measureText(`${d0.getMonth()+1}월 ${d0.getDate()}일`).width+14,92,22,dayCol(d0,s),600);
+  else if(it.ck==='d'){const s=dStr(d0),hn=holi(s);T(`${d0.getFullYear()}년`,36,48,19,mute,500);T(`${d0.getMonth()+1}월 ${d0.getDate()}일`,36,92,40,s===today?acc2:ink,700);c.font=`700 40px ${FF}`;T(WKD[d0.getDay()]+'요일'+(hn?' · '+hn:''),36+c.measureText(`${d0.getMonth()+1}월 ${d0.getDate()}일`).width+14,92,22,dayCol(d0,s),600);
     const gy=126,lx=28,rx=500,hh=(bh-28-gy)/18;c.strokeStyle=line;c.lineWidth=1;T('시간표',lx,gy-6+0,15,mute,600);for(let i=0;i<=18;i++){const y=gy+12+hh*i;if(y>bh-20)break;c.globalAlpha=i===18?0:1;c.beginPath();c.moveTo(lx+52,y);c.lineTo(rx-16,y);c.stroke();c.globalAlpha=1;if(i<18)T(`${i+6}시`,lx+42,y+20,14,mute,500,'right')}
     c.beginPath();c.moveTo(rx,gy);c.lineTo(rx,bh-28);c.stroke();const tx=rx+24;T('할 일',tx,gy+10,17,ink,700);for(let i=0;i<9;i++){const y=gy+36+i*44;c.strokeRect(tx,y+8,18,18);c.beginPath();c.moveTo(tx+28,y+30);c.lineTo(bw-28,y+30);c.stroke()}
     const my=gy+36+9*44+30;T('메모',tx,my,17,ink,700);c.globalAlpha=.6;for(let y=my+40;y<bh-30;y+=40){c.setLineDash([3,6]);c.beginPath();c.moveTo(tx,y);c.lineTo(bw-28,y);c.stroke()}c.setLineDash([]);c.globalAlpha=1}
