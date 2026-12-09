@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoteMania User Manual</title>
+<meta name="description" content="User manual for NoteMania: handwriting, drawing, mind maps and calendars in one infinite canvas.">
+<link rel="icon" href="./icon-192.png">
+<style>
+:root{--bg:#f7f7f4;--paper:#fff;--ink:#1b1c1f;--mute:#61656d;--line:#e3e4e0;--acc:#2457d6;--soft:#eef2fb}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--paper:#1c1e22;--ink:#ecebe6;--mute:#a2a6ad;--line:#33363c;--acc:#7da2ff;--soft:#232834}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;align-items:center;gap:14px;padding-top:22px;padding-bottom:22px}
+header img{width:52px;height:52px;border-radius:12px}
+h1{font-size:26px;margin:0;line-height:1.2}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.open{margin-left:auto;background:var(--acc);color:#fff;text-decoration:none;padding:9px 16px;border-radius:10px;font-weight:600;font-size:14px;white-space:nowrap}
+nav{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:24px 0}
+nav h2{font-size:14px;margin:0 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+nav ol{margin:0;padding-left:20px;columns:2;column-gap:28px}
+nav a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--acc)}
+section{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px 22px 14px;margin:0 0 18px}
+h2{font-size:21px;margin:18px 0 8px}
+h3{font-size:16px;margin:16px 0 4px}
+p,li{color:var(--ink)}
+ul{padding-left:22px;margin:6px 0}
+li{margin:3px 0}
+kbd{font:12px/1 ui-monospace,Menlo,monospace;background:var(--soft);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:3px 6px}
+.tip{background:var(--soft);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0}
+td,th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:13px}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 40px}
+@media (max-width:600px){nav ol{columns:1}h1{font-size:21px}header .wrap{flex-wrap:wrap}.open{margin-left:0}section{padding:4px 16px 12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<img src="./icon-192.png" alt="">
+<div><h1>NoteMania User Manual</h1><p>Handwriting, drawing, mind maps and calendars on one infinite canvas</p></div>
+<a class="open" href="./">Open NoteMania</a>
+</div></header>
+<main class="wrap">
+<nav><h2>Contents</h2><ol>
+<li><a href="#start">Getting started</a></li>
+<li><a href="#lang">Language &amp; settings</a></li>
+<li><a href="#notes">Notes &amp; folders</a></li>
+<li><a href="#canvas">Moving around the canvas</a></li>
+<li><a href="#tools">Drawing &amp; writing tools</a></li>
+<li><a href="#text">Text, fonts &amp; calligraphy</a></li>
+<li><a href="#shapes">Shapes, emoji &amp; icons</a></li>
+<li><a href="#mind">Mind maps</a></li>
+<li><a href="#hand">Hand-drawn branches</a></li>
+<li><a href="#cal">Calendars &amp; schedules</a></li>
+<li><a href="#media">Photos, video &amp; audio</a></li>
+<li><a href="#present">Presenting</a></li>
+<li><a href="#voice">Voice &amp; AI</a></li>
+<li><a href="#files">Import, export &amp; backup</a></li>
+<li><a href="#keys">Keyboard &amp; mouse</a></li>
+<li><a href="#faq">Troubleshooting</a></li>
+</ol></nav>
+
+<section id="start"><h2>1. Getting started</h2>
+<p>NoteMania is a note app that runs in your browser and works offline. Everything you write is saved automatically on your device, with no account needed.</p>
+<ul>
+<li><b>Install it like an app:</b> in your browser menu choose <i>Add to Home Screen</i> (iPhone/iPad: Share → Add to Home Screen; Android/Chrome: ⋮ → Install app). It then opens full screen and works without the internet.</li>
+<li>The first time you open it, you'll see an <b>example note</b>. Try editing it, then delete it whenever you like.</li>
+<li>The <b>toolbar</b> at the bottom holds the tools. The <b>top bar</b> has the notes list (☰), undo/redo, find, voice, AI, present (▶) and the ⋯ menu.</li>
+<li>When you select something, a <b>context bar</b> appears above the toolbar with the actions for that item.</li>
+</ul>
+<div class="tip">Help is always one tap away: ⋯ menu → <b>Help and shortcuts</b>.</div>
+</section>
+
+<section id="lang"><h2>2. Language &amp; settings</h2>
+<p>Open <b>Settings</b> from the gear above the notes list, or from the ⋯ menu.</p>
+<ul>
+<li><b>Language:</b> choose <b>한국어</b> (Korean) or <b>English</b>. The app reloads in that language. Your notes are not changed. On first launch NoteMania follows your device language.</li>
+<li><b>User name &amp; logo:</b> shown above the notes list and at the top left of the screen. The logo is cropped to a square. Both are saved on this device only.</li>
+<li><b>App version:</b> shows your current version and whether a newer one exists. <i>Upgrade to latest version</i> fetches it and reloads.</li>
+<li><b>App address:</b> <i>Copy address</i> or <i>Share</i> to send NoteMania to someone else.</li>
+<li><b>AI settings:</b> enter your own Anthropic API key to turn on AI features (see <a href="#voice">Voice &amp; AI</a>).</li>
+</ul>
+<p>In English mode, dates, times, calendars, dictation and AI answers use English. Korean public holidays still appear on calendars, with English names.</p>
+</section>
+
+<section id="notes"><h2>3. Notes &amp; folders</h2>
+<ul>
+<li>Tap <b>☰</b> to open the notes list. <b>New note</b> creates a note named after today's date. Tap a title at the top to rename it.</li>
+<li><b>Folders:</b> tap the folder+ button to create one. Use ＋ on a folder row to create a note inside it. Move a note with the folder→ button next to it, or drag and drop on a computer.</li>
+<li>Rename or delete a folder from its ⋯ button. Deleting a folder keeps its notes and moves them out of it.</li>
+<li>Each note can have its own background: ⋯ → <b>Change background</b> (14 colors, 10 patterns such as grid, lined and music staff).</li>
+</ul>
+</section>
+
+<section id="canvas"><h2>4. Moving around the canvas</h2>
+<ul>
+<li><b>Touch:</b> drag with two fingers to pan, pinch to zoom.</li>
+<li><b>Mouse:</b> wheel zooms; <kbd>Ctrl</kbd>+wheel scrolls up and down; <kbd>Shift</kbd>+wheel scrolls sideways; <kbd>Space</kbd>+drag pans. Use the hand tool (<kbd>H</kbd>) to pan with one finger or the mouse.</li>
+<li>Zoom from tiny to a <b>million times</b>. Write details deep inside a note and frame them for a presentation.</li>
+<li><b>Pen only</b> (bottom left): when on, fingers only pan and only an Apple Pencil or S Pen writes, so your palm won't leave marks.</li>
+<li>The phone's <b>back button</b> closes open windows, menus and editing one step at a time. Press it twice on the plain note to exit.</li>
+</ul>
+</section>
+
+<section id="tools"><h2>5. Drawing &amp; writing tools</h2>
+<table>
+<tr><th>Tool</th><th>Key</th><th>What it does</th></tr>
+<tr><td>Select</td><td><kbd>V</kbd></td><td>Tap to select, drag to move; double-tap text to edit. Drag over empty space with a mouse to select several, or use <i>Multi-select</i>.</td></tr>
+<tr><td>Pan</td><td><kbd>H</kbd></td><td>Move around the canvas.</td></tr>
+<tr><td>Pen</td><td><kbd>P</kbd></td><td>Tap again for pen type, size (1–40) and color: ballpoint, fountain pen, brush, pencil, marker, crayon, airbrush, dashed, neon, rainbow and pattern pens.</td></tr>
+<tr><td>Highlighter</td><td><kbd>Y</kbd></td><td>Translucent marker that stays behind your writing.</td></tr>
+<tr><td>Eraser</td><td><kbd>E</kbd></td><td>Erase strokes and items.</td></tr>
+<tr><td>Text box</td><td><kbd>T</kbd></td><td>Tap an empty spot and type.</td></tr>
+<tr><td>Calligraphy</td><td><kbd>K</kbd></td><td>Brush-lettering text box with special styles.</td></tr>
+<tr><td>Mind map</td><td><kbd>M</kbd></td><td>Central topics and branches.</td></tr>
+<tr><td>Hand-drawn branch</td><td><kbd>B</kbd></td><td>Draw tapering organic branches.</td></tr>
+<tr><td>Shape</td><td><kbd>R</kbd> / <kbd>O</kbd></td><td>14 shapes with fills; tap again to choose a shape or search the web.</td></tr>
+<tr><td>Frame</td><td><kbd>F</kbd></td><td>Presentation scenes.</td></tr>
+<tr><td>Laser</td><td><kbd>L</kbd></td><td>A fading laser pointer.</td></tr>
+</table>
+<h3>Selecting and editing</h3>
+<ul>
+<li>Selected items can be duplicated, deleted, brought to front or sent to back, grouped, copied, cut and pasted (<kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>X</kbd>/<kbd>V</kbd>).</li>
+<li><b>Group</b> several items to move them as one; <b>Ungroup</b> to release.</li>
+<li>Undo/redo with the arrows at the top or <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>.</li>
+<li><b>Shape recognition:</b> select a pen drawing and tap <i>Make shape</i>. Circles, rectangles, triangles and diamonds become real shapes; other outlines become custom shapes you can type into. Turn on <i>Shape recognition</i> in the pen options to convert as you draw.</li>
+</ul>
+</section>
+
+<section id="text"><h2>6. Text, fonts &amp; calligraphy</h2>
+<ul>
+<li>Tap the text tool again to choose the font and size for new text boxes. For an existing box, select it and use <b>Font · style</b>: color, size, weight (thin to extra bold), italic, alignment and font.</li>
+<li><b>Font · rotate</b> rotates or slants a text box.</li>
+<li><b>Calligraphy</b> (<kbd>K</kbd>): 11 brush fonts, two-color gradients (with blur, position and direction), white or black outlines, shadow, arcs, letter spacing, jitter and weight, all with a live preview. Corner dots resize; the side bars stretch text only horizontally or vertically.</li>
+</ul>
+</section>
+
+<section id="shapes"><h2>7. Shapes, emoji &amp; icons</h2>
+<ul>
+<li>The shape tool offers 14 shapes and fill styles. You can write text inside any shape and grow mind map or hand branches from it.</li>
+<li><b>My shapes:</b> select a pen drawing and choose <i>Add to my shapes</i>, or import SVG/PNG files in the shape picker.</li>
+<li><b>Search the web:</b> tap the shape tool again → <i>Search the web</i>. Pick <b>Emoji</b> (full color, placed as picture stamps) or <b>Icons</b> (line shapes whose color, fill and text you can change). Search with English words such as <i>cat</i>, <i>rocket</i> or <i>heart</i>. Picked items are saved to My shapes for offline use. Images come from Iconify's free collections.</li>
+</ul>
+</section>
+
+<section id="mind"><h2>8. Mind maps</h2>
+<h3>Building a map</h3>
+<ul>
+<li>With the mind map tool (<kbd>M</kbd>), tap empty space to create a <b>central topic</b>; tap a box to add a child branch.</li>
+<li>While editing: <kbd>Tab</kbd> adds a child, <kbd>Enter</kbd> adds a sibling.</li>
+<li>Selecting a box shows <b>Branch</b>, <b>Sibling</b>, <b>Edit</b>, <b>Style box</b>, <b>Attach · link</b> and <b>Fold</b>.</li>
+</ul>
+<h3>Templates &amp; layouts</h3>
+<ul>
+<li>＋ or ⋯ menu → <b>Mind map templates</b>: Radial, Two-sided, Logic, Fishbone (cause and effect) or Family tree (top to bottom). An example map is placed for you to edit.</li>
+<li>For an existing map, select the central topic → <b>Layout · template</b>. <i>Free layout</i> keeps boxes where you put them. Maps with a layout tidy themselves when you add or delete branches.</li>
+</ul>
+<h3>Styling</h3>
+<ul>
+<li><b>Style box:</b> text, font, size, weight, text color, box background, border and branch color, box shape (rounded, square, pill, ellipse, underline, text only) and fill. Styling the central topic restyles the whole map; styling a branch also restyles the boxes below it.</li>
+<li><b>Branch lines:</b> tap a line to select it. Drag the white middle dot to bend it and the blue end dot to stretch it (<i>Straighten</i> resets). Double-tap a line or use <i>Write on branch</i> to write text that bends along it; <i>Branch handwriting</i> lets you handwrite along it.</li>
+<li><b>Style branch</b> sets the scope (<i>this line only</i>, <i>all below this branch</i> or <i>whole map</i>), then the line shape (auto, curve, straight, elbow, brush, dashed) and thickness.</li>
+</ul>
+<h3>Attach · link</h3>
+<ul>
+<li>Text boxes, photos, videos and recordings attach visibly at the end of a new branch and stay fully editable.</li>
+<li>Web addresses, files, documents and recordings attach as a link badge on the box corner. Tap the badge to open it; hover or long-press to preview.</li>
+</ul>
+<h3>Big maps: sub-maps, folding &amp; connecting</h3>
+<ul>
+<li>Select a branch with children → <b>To sub-map</b>. The branch and its children move to a new note where it becomes the central topic. Use <i>↗ Sub-map</i> and <i>↖ Parent map</i> to jump between them, and <i>Merge into parent map</i> to bring it back. NoteMania suggests splitting when a map has more than 40 branches.</li>
+<li><b>Fold</b> hides a branch's children; tap the +number to unfold.</li>
+<li>Drag a shape, box, text box, photo or video close to another box until the border glows, then drop to connect it as a branch. Use <i>Disconnect</i> to cut it.</li>
+</ul>
+</section>
+
+<section id="hand"><h2>9. Hand-drawn branches</h2>
+<ul>
+<li>With the branch tool (<kbd>B</kbd>), draw outward from a central topic or the end of another branch. The branch tapers from thick to thin. Type text on it, or leave it empty and write with the pen.</li>
+<li>When it's selected, the <b>blue end dot</b> stretches and moves it (child branches follow), <b>middle dots</b> bend it, dragging <b>＋</b> adds a point, and double-tapping a middle dot removes it.</li>
+<li><b>Style branch:</b> color, start and end thickness, text style and smoothing.</li>
+<li>Hand branches also support branch handwriting, Attach · link, To sub-map and folding, just like mind map boxes.</li>
+</ul>
+</section>
+
+<section id="cal"><h2>10. Calendars &amp; schedules</h2>
+<ul>
+<li>⋯ menu or camera button → <b>Insert calendar</b> → <i>day</i>, <i>week</i>, <i>month</i> or <i>year</i>. A calendar page for today is placed in the note.</li>
+<li>Write and draw on it, type with text boxes, and attach photos and recordings. Dragging the calendar moves everything on it.</li>
+<li>‹ › at the top right goes to the previous or next calendar (creating it if needed). Double-tap a date to open that day, or a month in a year calendar to open that month. Select a calendar for <i>Today</i>, <i>Day / Week / Month / Year calendar</i>.</li>
+<li>Red days are Sundays and Korean public holidays, including lunar holidays and substitute holidays, calculated every year.</li>
+</ul>
+<h3>Schedules</h3>
+<ul>
+<li>When a note has a calendar, a schedule bar appears at the top left. Tap <b>＋</b> to create a schedule with a name and color (e.g. <i>Work</i>, <i>Family</i>).</li>
+<li>Selecting a schedule shows only its entries, and new writing on the calendar is saved to it in its color. <b>All</b> shows everything.</li>
+<li>Move existing entries into or out of a schedule with <i>Schedule</i> in the context bar. <i>Edit</i> renames, recolors or deletes a schedule; entries are kept.</li>
+<li>Printing or saving while a schedule is selected outputs only that schedule.</li>
+</ul>
+</section>
+
+<section id="media"><h2>11. Photos, video &amp; audio</h2>
+<ul>
+<li>The camera button takes or picks photos and videos, records audio, and imports files.</li>
+<li>Select a photo to stretch it (side handles), resize it (corners) or rotate it (round handle; it snaps near 0°, 90° and 180°).</li>
+<li><b>Edit photo:</b> rotate, crop, brightness and filters. <b>Text</b> adds movable text with color, shadow/outline/box styles, font, size and tilt. <b>Caption</b> adds a white, black or translucent band with a description. Everything stays editable later.</li>
+<li>Recordings and videos play right on the canvas.</li>
+</ul>
+</section>
+
+<section id="present"><h2>12. Presenting</h2>
+<ul>
+<li>Draw <b>frames</b> (<kbd>F</kbd>) around the scenes you want to show, then tap <b>▶</b>. NoteMania flies from frame to frame, even deep zoom levels.</li>
+<li>Change the order by selecting a frame and using <i>Earlier</i> / <i>Later</i>.</li>
+<li>Use the laser button while presenting to point at things.</li>
+<li>Printing and PDF export put one frame on each page.</li>
+</ul>
+</section>
+
+<section id="voice"><h2>13. Voice &amp; AI</h2>
+<ul>
+<li><b>Dictation:</b> tap the microphone and speak; text continues the selected text box. <b>Read aloud</b> reads the note. In English mode both use English.</li>
+<li><b>AI</b> (optional): ⋯ → <i>AI settings</i>, then paste an Anthropic API key from console.anthropic.com. The key stays in this browser and is sent only to Anthropic. Don't use it on shared devices.</li>
+<li>AI can turn what you say or type into a mind map, summarize, answer questions about your note, suggest new branches and recognize handwriting. In English mode, answers are in English.</li>
+</ul>
+</section>
+
+<section id="files"><h2>14. Import, export &amp; backup</h2>
+<ul>
+<li><b>Import:</b> images, PDFs (write on every page; text PDFs are searchable), text and Markdown outlines, and NoteMania backups. Paste and drag-and-drop work too.</li>
+<li><b>Find</b> (magnifier or <kbd>Ctrl</kbd>+<kbd>F</kbd>): searches note text and PDFs. <kbd>Enter</kbd> next, <kbd>Shift</kbd>+<kbd>Enter</kbd> previous.</li>
+<li><b>Export:</b> image (PNG), PDF, text (.md) or a single note file (.json). Options marked <i>(choose location)</i> let you pick the folder, including Google Drive on Android.</li>
+<li><b>Back up all notes</b> regularly. Notes live in this browser, so clearing site data deletes them. Restore a backup with <i>Import</i> on any device.</li>
+<li>Open a .json note file by double-clicking it on a computer, or with <i>Share → NoteMania</i> on Android.</li>
+</ul>
+</section>
+
+<section id="keys"><h2>15. Keyboard &amp; mouse</h2>
+<table>
+<tr><th>Keys</th><th>Action</th></tr>
+<tr><td><kbd>V</kbd> <kbd>H</kbd> <kbd>P</kbd> <kbd>Y</kbd> <kbd>E</kbd> <kbd>T</kbd></td><td>Select, pan, pen, highlighter, eraser, text</td></tr>
+<tr><td><kbd>M</kbd> <kbd>B</kbd> <kbd>K</kbd> <kbd>R</kbd> <kbd>O</kbd> <kbd>F</kbd> <kbd>L</kbd></td><td>Mind map, hand branch, calligraphy, rectangle, circle, frame, laser</td></tr>
+<tr><td><kbd>Tab</kbd> / <kbd>Enter</kbd></td><td>Add child / sibling branch while editing a mind map box</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Undo / redo</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd></td><td>Copy, cut, paste (also photos and files)</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Find</td></tr>
+<tr><td>Wheel · <kbd>Ctrl</kbd>+wheel · <kbd>Shift</kbd>+wheel</td><td>Zoom · scroll vertically · scroll horizontally</td></tr>
+<tr><td>Right click</td><td>Function menu for the item under the mouse</td></tr>
+</table>
+</section>
+
+<section id="faq"><h2>16. Troubleshooting</h2>
+<h3>My notes are gone on another device</h3>
+<p>Notes are stored per browser and device. Use <i>Back up all notes</i> on the old device and <i>Import</i> on the new one.</p>
+<h3>The app looks outdated</h3>
+<p>Settings → <i>Upgrade to latest version</i>. This reloads the newest files without touching your notes.</p>
+<h3>Voice input doesn't start</h3>
+<p>Allow microphone access for the site in your browser settings. Some in-app browsers don't support voice input; open NoteMania in Chrome or Safari.</p>
+<h3>AI says the key is invalid</h3>
+<p>Create a new key at console.anthropic.com and paste it again in AI settings.</p>
+<h3>I want the app in Korean</h3>
+<p>Settings → Language → <b>한국어</b>.</p>
+</section>
+</main>
+<footer>NoteMania · <a href="./" style="color:inherit">Open the app</a></footer>
+</body>
+</html>
