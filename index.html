@@ -716,8 +716,8 @@ function kidSpot(p,w,h){lay(p);const S=SC(p),pb=bb(p),par=p.parent?byId(p.parent
   const y=mk.length?Math.max(...mk.map(k=>{const kb=bb(k);return kb.y+kb.h}))+16*S:pb.y+pb.h/2-h/2;return{x:dir>0?pb.x+pb.w+70*S:pb.x-70*S-w,y}}
 let kidFor=null;
 function kidHook(it){if(!kidFor||Date.now()-kidFor.t>6e5)return;const p=byId(kidFor.id);kidFor=null;if(!p)return;if(p.fold)p.fold=false;const S=SC(p);if(it.type==='image'||it.type==='video'){const mw=(it.type==='video'?300:240)*S;if(it.w>mw){it.h*=mw/it.w;it.w=mw}}else if(it.type==='audio'){it.w=260*S;it.h=64*S}const b=bb(it),q=kidSpot(p,b.w,b.h);it.x=q.x;it.y=q.y;it.parent=p.id;it.ec=p.color||'blue';if(it.type==='audio')it.color=p.color||it.color}
-function attachMenu(p){if(editing)commitEdit();hidePops();const o=[['text','글상자'],['pick','사진·영상 고르기'],['cam','사진 찍기'],['vcam','영상 찍기'],['rec','녹음']];
-  modal({title:'가지 끝에 붙이기',body:'고른 것이 이 상자에서 뻗은 새 가지 끝에 붙어요. 붙인 뒤에도 글상자는 글자 모양, 사진은 사진 편집, 영상·녹음은 재생·이름 바꾸기로 고칠 수 있어요.',ok:'',html:`<div class="frow" style="gap:8px;flex-wrap:wrap;margin:6px 0">${o.map(([v,l])=>`<button class="tb" data-r="1" data-v="${v}">${l}</button>`).join('')}</div>`}).then(v=>{if(!v||v===true)return;
+function attachMenu(p){if(editing)commitEdit();hidePops();const o=[['text','글상자'],['pick','사진·영상 고르기'],['cam','사진 찍기'],['vcam','영상 찍기'],['rec','녹음']],n=(p.links||[]).length;
+  modal({title:'붙이기·링크',body:'',ok:'',html:`<div class="bsec" style="margin-top:0">가지 끝에 보이게 붙이기</div><div class="uempty" style="font-size:12px;text-align:left;padding:0">새 가지 끝에 놓여요 · 글상자는 글자 모양, 사진은 사진 편집, 영상·녹음은 재생으로 고쳐요</div><div class="frow" style="gap:8px;flex-wrap:wrap;margin:6px 0 12px">${o.map(([v,l])=>`<button class="tb" data-r="1" data-v="${v}">${l}</button>`).join('')}</div><div class="bsec">상자에 링크로 달기</div><div class="uempty" style="font-size:12px;text-align:left;padding:0">상자 모서리에 고리 표시만 생기고, 눌러서 열어요</div><div class="frow" style="gap:8px;flex-wrap:wrap;margin:6px 0">${p.type==='mind'?`<button class="tb" data-r="1" data-v="lk">웹 주소·파일·문서·녹음${n?' ('+n+')':''}</button>`:''}</div>`}).then(v=>{if(!v||v===true)return;if(v==='lk'){openLinks(p);return}
     if(v==='text'){pre=ser();const S=SC(p),it={id:uid(),type:'text',x:0,y:0,w:260,text:'',size:16,color:'ink',sc:S,parent:p.id,ec:p.color||'blue'};const q=kidSpot(p,260*S,30*S);it.x=q.x;it.y=q.y;if(p.fold)p.fold=false;note.items.push(it);autoLay(it);eSel=null;startEdit(it);return}
     kidFor={id:p.id,t:Date.now()};({pick:()=>pick('image/*,video/*',null),cam:()=>pick('image/*','environment'),vcam:()=>pick('video/*','environment'),rec:openRec})[v]()});$('#modal .mr [data-r="1"]:not([data-v])')?.remove()}
 /* ---------- mind-map templates and automatic layouts ---------- */
@@ -800,11 +800,11 @@ function updCtx(){const bar=$('#ctx'),L=selItems();if(L.length)eSel=null;const e
 function ctxList(L){const G=selGroup(),one=G||(L.length===1?L[0]:null),b=[];
   if(G)b.push(['ungroup','group','묶음 풀기'],['child','plus','가지']);else if(L.filter(i=>i.type!=='frame').length>=2)b.push(['group','group','묶기']);
   b.push(['multi','select',addMode?'고르기 끝':'여러 개 고르기']);
-  if(one&&one.type==='mind'&&!one.parent)b.push(['mlay','mind','배치·템플릿']);if(one&&one.type==='mind'&&one.parent&&note.items.some(i=>i.parent===one.id))b.push(['submap','up','서브 맵으로']);if(one&&one.sub&&one.sub.up)b.push(['submerge','down','상위 맵에 합치기']);if(one&&one.type==='mind')b.push(['child','plus','가지'],['katt','image','끝에 붙이기'],['sib','plus','형제'],['edit','edit','편집'],['mmsty','rect','상자 꾸미기'],['txlook','font','글자 모양']);
-  if(one&&one.type==='branch')b.push(['edit','edit','글자 쓰기'],['mmsty','branch','가지 꾸미기'],['txlook','font','글자 모양']);
+  if(one&&one.type==='mind'&&!one.parent)b.push(['mlay','mind','배치·템플릿']);if(one&&one.type==='mind'&&one.parent&&note.items.some(i=>i.parent===one.id))b.push(['submap','up','서브 맵으로']);if(one&&one.sub&&one.sub.up)b.push(['submerge','down','상위 맵에 합치기']);if(one&&one.type==='mind')b.push(['child','plus','가지'],['sib','plus','형제'],['edit','edit','편집'],['mmsty','rect','상자 꾸미기'],['katt','link',one.links&&one.links.length?`붙이기·링크 ${one.links.length}`:'붙이기·링크']);
+  if(one&&one.type==='branch')b.push(['edit','edit','글자 쓰기'],['mmsty','branch','가지 꾸미기']);
   if(one&&one.parent&&SNAPPABLE(one))b.push(['unlink','close','연결 끊기']);
   if(one&&isShape(one))b.push(['edit','edit','글자'],['txlook','font','글자 모양'],['child','plus','가지'],['shpk','rect','모양'],['big',null,'글자 크게'],['small',null,'작게']);
-  if(one&&(one.type==='mind'||one.type==='branch'||isShape(one)||one.type==='text'||one.type==='group'))b.push(['link','link',one.links&&one.links.length?`링크 ${one.links.length}`:'링크']);
+  if(one&&(one.type==='branch'||isShape(one)||one.type==='text'||one.type==='group'))b.push(['link','link',one.links&&one.links.length?`링크 ${one.links.length}`:'링크']);
   if(one&&one.type==='text')b.push(['edit','edit','편집'],['txlook',one.cal?'cal':'font',one.cal?'캘리 꾸미기':'글꼴·꾸미기'],['big',null,'글자 크게'],['small',null,'작게']);else if(L.length>1&&L.every(i=>i.type==='text'))b.push(['txlook','font','글꼴·회전']);
   if(one&&one.type==='frame')b.push(['rename','edit','이름'],['ordm','prev','앞으로'],['ordp','next','뒤로'],['goframe','play','여기부터 발표']);
   if(one&&(one.type==='mind'||isShape(one))&&note.items.some(i=>i.parent===one.id))b.push(['fold','fold',one.fold?'펼치기':'접기']);
@@ -1143,7 +1143,7 @@ $('#title').addEventListener('input',()=>{if(!note)return;note.title=$('#title')
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')$('#title').blur()});
 function drawer(o){$('#drawer').classList.toggle('open',o);$('#scrim').hidden=!o;if(o){renderList();status();checkVer()}}
 /* ---------- app version / refresh ---------- */
-const APPV='2026.12.09-7';
+const APPV='2026.12.09-8';
 $('#ver').textContent='버전 '+APPV;
 let verChecked=0;
 async function latestV(){const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)throw new Error('http');const m=(await r.text()).match(/const APPV='([^']+)'/);return m?m[1]:null}
@@ -1206,29 +1206,24 @@ function help(){modal({title:'사용법',cancel:null,ok:'알겠어요',html:`<dl
 <dt>이동·확대</dt><dd>두 손가락으로 끌고 벌리기 · 마우스 휠 · 스페이스+끌기 · 백만 배까지 확대·축소돼요. 깊이 들어가서 쓰고 프레임을 만들면 발표 때 그곳까지 날아 들어가요</dd>
 <dt>펜만</dt><dd>켜면 손가락은 이동, 애플펜슬·S펜으로만 필기</dd>
 <dt>선택</dt><dd>탭해서 고르고 끌어 옮기기 · 두 번 탭하면 글 편집 · 마우스로 빈 곳을 끌면 여러 개 선택</dd>
-<dt>손 가지</dt><dd>가지 도구(B)로 중심 주제나 다른 가지 끝에서 손으로 쭉 그으면 굵다가 가늘어지는 가지가 생기고, 그 위에 글자를 쓸 수 있어요 · 비워 두고 펜으로 써도 돼요 · 가지를 탭하면 글자 고치기</dd>
 <dt>도형</dt><dd>도형 도구(R)를 누르면 14가지 모양과 채우기를 고를 수 있어요 · 도형 안에 글을 쓰고, 도형에서 마인드맵이나 손 가지를 뻗을 수 있어요</dd>
 <dt>펜 종류</dt><dd>펜을 한 번 더 누르면 굵기(1~40)와 색도 바로 고를 수 있어요 · 볼펜·만년필·붓·연필·마커·크레용·에어브러시·점선·네온·무지개와 패턴 펜(별·하트·꽃 등)</dd>
-<dt>문서</dt><dd>가지·도형의 링크 → 문서 쓰기로 그 가지에 딸린 문서를 열어 글을 쓰고, 말로 받아쓰고, 녹음을 여러 개 붙여요</dd>
 <dt>배경</dt><dd>⋯ 메뉴 → 배경 바꾸기에서 14가지 색과 모눈·줄노트·오선지 등 10가지 무늬 · 노트마다 따로 정해져요</dd>
-<dt>끌어서 연결</dt><dd>도형·가지 상자·글상자·사진을 다른 가지 상자나 손 가지 끝에 가까이 끌어가면 테두리가 빛나고, 놓으면 가지로 연결돼요 · 끊으려면 연결 끊기</dd>
 <dt>메모 미리보기</dt><dd>링크·문서가 달린 가지에 마우스를 올리거나 고리 표시를 손가락으로 꾹 누르면 내용이 살짝 보여요 · ⋯ 메뉴에서 켜고 끄기</dd>
-<dt>가지 끝 늘이기</dt><dd>손 가지를 고르면 끝에 파란 점, 가운데 흰 점이 생겨요 · 파란 점을 끌면 늘이고 줄이고 옮기고, 흰 점을 끌면 휘어져요 · 딸린 가지도 따라와요</dd>
 <dt>묶기</dt><dd>여러 개를 고르고(빈 곳을 끌거나 여러 개 고르기) 묶기 → 하나처럼 움직이고, 묶음에서 가지를 뻗거나 다른 가지에 끌어다 연결할 수 있어요 · 묶음 풀기로 해제</dd>
-<dt>링크</dt><dd>가지·도형을 고르고 링크 → 웹 주소, 파일, 녹음, 사진·영상을 붙여요 · 가지의 고리 표시를 탭하면 열려요</dd>
-<dt>마인드맵</dt><dd>빈 곳 탭=중심 주제 · 가지 탭=하위 가지 · Tab 하위, Enter 형제</dd>
-<dt>마인드맵 템플릿</dt><dd>＋(넣기) 메뉴나 ⋯ 메뉴의 '마인드맵 템플릿'에서 방사형·양쪽형·논리형·물고기형·가계도형 중 하나를 고르면 예시 지도가 놓여요 · 중심 주제를 고르고 '배치·템플릿'으로 지금 지도의 모양을 바꾸거나 '자유 배치'로 내가 놓은 자리를 그대로 둬요 · 배치를 고른 지도는 가지를 더하거나 지우면 저절로 정리돼요 · 물고기형은 머리(결과)가 오른쪽, 큰 뼈가 원인, 작은 뼈가 세부 원인이에요 · 가계도형은 위에서 아래로 이어져요</dd>
-<dt>서브 맵</dt><dd>지도가 너무 커지면 하위 가지가 있는 가지를 고르고 '서브 맵으로' → 그 가지와 아래 가지들이 새 노트로 옮겨져 그 가지가 중심 주제가 돼요 · 원래 지도에는 '↗ 서브 맵' 표시가 남고, 누르면 서브 맵이 열려요 · 서브 맵의 '↖ 상위 맵'을 누르면 돌아가요 · 서브 맵 중심 주제를 고르고 '상위 맵에 합치기'로 다시 합칠 수 있어요 · 가지가 40개를 넘으면 나눠 보라고 알려 줘요</dd>
-<dt>가지 꾸미기</dt><dd>마인드맵 주제나 가지를 고르고 '가지 꾸미기' → 색, 글상자 모양(둥근 네모·네모·알약·타원·밑줄·글자만), 채우기(자동·진하게·연하게·비우기), 가지 선 모양(곡선·직선·꺾은선·붓·점선), 가지 굵기를 바꿔요 · 중심 주제에서 바꾸면 지도 전체가, 가지에서 바꾸면 그 가지와 아래 가지들이 바뀌어요 · '글자 모양'에서 글꼴·크기·굵기·글자 색·기울임 · '링크·문서'로 웹 주소·파일·문서를 붙여요 · '중심 주제로 바꾸기'는 고른 가지를 지도의 가운데 주제로 바꾸고, '떼어서 새 주제로'는 따로 떼어 내요 · 떼어 낸 주제를 다른 주제 가까이 끌어가면 그 가지로 붙어요 · 손 가지는 색, 시작·끝 굵기, 글자 모양을 바꿔요</dd>
-<dt>가지 선 편집</dt><dd>마인드맵의 가지 선을 누르면 선이 골라져요 · 가운데 흰 점을 끌면 선이 휘고, 끝의 파란 점을 끌면 가지 상자가 따라 움직이며 선이 늘어나요 · 선을 두 번 누르면 선 위에 바로 글씨를 쓰고, 글씨는 가지 선을 따라 휘어져요 · '가지 손글씨'로 칸에 손으로 쓰면 손글씨도 선을 따라 붙어요 · 글씨가 길면 가지가 저절로 늘어나요 · '가지 꾸미기'로 그 선만 색·모양(따라가기·곡선·직선·꺾은선·붓·점선)·굵기·글자 크기, 글자 놓기(선을 따라 휘게·선 위 상자)를 바꿔요 · '곧게 되돌리기'로 휜 선을 펴고, '연결 끊기'로 가지를 떼어 내요</dd>
-<dt>가지 끝에 붙이기</dt><dd>마인드맵 상자나 가지 선을 고르고 '끝에 붙이기' → 글상자, 사진·영상 고르기, 사진 찍기, 영상 찍기, 녹음 중에서 고르면 새 가지 끝에 붙어요 · 붙인 글상자는 글자 모양, 사진은 사진 편집(회전·자르기·글자 넣기), 영상·녹음은 재생과 이름 바꾸기로 고쳐요 · 상자를 움직이면 붙인 것도 함께 움직여요</dd>
-<dt>상자 꾸미기</dt><dd>마인드맵 상자를 고르고 '상자 꾸미기' → 글자 색과 상자 배경색을 따로 정해요 · '글자 고치기'로 내용을, '글꼴·크기·굵기'로 글자 모양을 바꾸고, 상자 모양·채우기·테두리 색도 바꿔요</dd>
+<dt>마인드맵</dt><dd>마인드맵 도구(M)로 빈 곳을 탭하면 중심 주제, 상자를 탭하면 하위 가지 · Tab 하위, Enter 형제 · 상자를 고르면 아래 줄에 가지·형제·편집·상자 꾸미기·붙이기·링크·접기가 나와요</dd>
+<dt>마인드맵 템플릿·배치</dt><dd>＋ 메뉴나 ⋯ 메뉴의 '마인드맵 템플릿'에서 방사형·양쪽형·논리형·물고기형·가계도형 중 하나를 고르면 예시 지도가 놓여요 · 이미 만든 지도는 중심 주제를 고르고 '배치·템플릿'으로 모양을 바꾸고, '자유 배치'를 고르면 내가 놓은 자리를 그대로 둬요 · 배치를 고른 지도는 가지를 더하거나 지우면 저절로 정리돼요 · 물고기형은 머리(결과)가 오른쪽, 큰 뼈가 원인, 작은 뼈가 세부 원인 · 가계도형은 위에서 아래로</dd>
+<dt>상자 꾸미기</dt><dd>상자를 고르고 '상자 꾸미기' → 글자 고치기, 글꼴·크기·굵기, 글자 색과 상자 배경색(따로), 테두리·가지 색, 상자 모양(둥근 네모·네모·알약·타원·밑줄·글자만), 채우기 · 중심 주제에서 바꾸면 지도 전체, 가지에서 바꾸면 그 아래 상자들도 함께 바뀌어요 · '중심 주제로 바꾸기'는 고른 가지를 지도의 가운데 주제로 바꿔요</dd>
+<dt>가지 선 편집·꾸미기</dt><dd>상자 사이의 가지 선을 누르면 선이 골라져요 · 가운데 흰 점을 끌면 휘고, 끝의 파란 점을 끌면 가지 상자가 따라 움직이며 선이 늘어나요('곧게 되돌리기'로 펴요) · 선을 두 번 누르거나 '가지 글자 쓰기'로 선 위에 쓰면 글씨가 선을 따라 휘어지고, '가지 손글씨'로 칸에 손으로 쓰면 손글씨도 선을 따라 붙어요 · 글씨가 길면 가지가 저절로 늘어나요 · '가지 꾸미기'에서 이 선만 / 이 가지 아래 모두 / 지도 전체 중 범위를 고르고 선 모양(자동·곡선·직선·꺾은선·붓·점선)과 굵기를 바꿔요 · '이 선만'에서는 선 색, 선 위 글자 크기, 글자 놓기(선을 따라 휘게·선 위 상자)도 바꿔요</dd>
+<dt>붙이기·링크</dt><dd>상자를 고르고 '붙이기·링크'(가지 선에서는 '끝에 붙이기') → 글상자·사진·영상·녹음은 새 가지 끝에 보이게 붙고, 붙인 뒤에도 글자 모양·사진 편집·재생으로 고쳐요 · '웹 주소·파일·문서·녹음'은 상자 모서리에 고리 표시로 달리고, 고리를 탭하면 열려요 · 문서는 가지에 딸린 메모를 쓰고 받아쓰고 녹음을 붙여요 · 손 가지·도형·글상자는 '링크' 단추로 같은 링크를 달아요</dd>
+<dt>서브 맵</dt><dd>지도가 너무 커지면 하위 가지가 있는 가지를 고르고 '서브 맵으로' → 그 가지와 아래 가지들이 새 노트로 옮겨져 그 가지가 중심 주제가 돼요 · 원래 지도의 '↗ 서브 맵', 서브 맵의 '↖ 상위 맵' 표시를 눌러 오가요 · 서브 맵 중심 주제에서 '상위 맵에 합치기'로 다시 합쳐요 · 가지가 40개를 넘으면 나눠 보라고 알려 줘요</dd>
+<dt>가지 접기·연결</dt><dd>가지를 고르고 접기 · 접힌 가지의 +숫자를 탭하면 펼쳐져요 · 도형·상자·글상자·사진·영상을 다른 상자나 손 가지 끝에 가까이 끌어가면 테두리가 빛나고, 놓으면 가지로 연결돼요 · 끊으려면 '연결 끊기'</dd>
+<dt>손 가지</dt><dd>가지 도구(B)로 중심 주제나 다른 가지 끝에서 손으로 쭉 그으면 굵다가 가늘어지는 가지가 생기고, 그 위에 글자를 쓰거나 비워 두고 펜으로 써요 · 고르면 시작·중간·끝 점이 보여요: 끝의 파란 점으로 늘이고 줄이고 옮기고(딸린 가지도 따라와요), 중간 점으로 휘고, ＋를 끌면 점이 늘어나고 중간 점을 두 번 탭하면 빠져요 · '가지 꾸미기'에서 색, 시작·끝 굵기, 글자 모양, 모양 다듬기</dd>
 <dt>발표</dt><dd>프레임 도구로 장면을 만들고 ▶ · 순서는 프레임을 골라 앞으로/뒤로</dd>
 <dt>사진·영상·녹음</dt><dd>카메라 버튼으로 찍거나 고르기 · 오디오 녹음 · 사진을 골라 사진 편집(회전·자르기·밝기·필터)</dd>
 <dt>사진 늘이기·회전</dt><dd>사진을 고르면 네 모서리, 네 변, 위쪽 둥근 손잡이가 생겨요 · 모서리를 끌면 비율 그대로 크기를 바꾸고, 변을 끌면 옆이나 위아래로 늘이거나 줄여요 · 둥근 손잡이를 돌리면 회전해요(0°·90°·180° 근처에서 딱 맞춰져요) · 되돌리기(Undo)로 원래대로 돌아가요</dd>
 <dt>사진에 글자·캡션</dt><dd>사진을 고르고 '사진 편집' → '글자'를 누르면 사진 위에 글자가 생겨요 · 끌어서 옮기고, 아래에서 색·모양(그림자·테두리·상자)·굵게·글꼴·크기·기울기를 바꿔요 · 글자를 여러 개 넣을 수 있어요 · '캡션'은 사진 아래 흰 띠·검은 띠나 사진 위 반투명 띠에 설명을 붙여요 · 글자나 캡션을 누르면 다시 고치고, '지우기'로 빼요 · 적용한 뒤 다시 사진 편집을 열어도 원본 사진과 글자가 그대로 살아 있어 고칠 수 있어요</dd>
 <dt>레이저</dt><dd>레이저 도구(L) 또는 발표 중 레이저 버튼</dd>
-<dt>가지 접기</dt><dd>가지를 고르고 접기 · 접힌 가지의 +숫자를 탭하면 펼쳐져요</dd>
 <dt>음성</dt><dd>마이크로 받아쓰기(선택한 글에 이어 쓰기) · 읽기 버튼으로 읽어주기</dd>
 <dt>AI</dt><dd>⋯ 메뉴의 AI 설정에 내 Anthropic API 키를 넣으면 켜져요 · 말한 내용을 마인드맵으로, 요약, 질문, 가지 확장, 손글씨 인식</dd>
 <dt>가져오기</dt><dd>이미지·PDF(쪽마다 필기 가능)·텍스트·마크다운 개요 · 붙여넣기와 끌어놓기도 돼요</dd>
@@ -1241,7 +1236,6 @@ function help(){modal({title:'사용법',cancel:null,ok:'알겠어요',html:`<dl
 <dt>글자 모양</dt><dd>글상자나 도형을 고르고 '글꼴·꾸미기'/'글자 모양' → 글자 색·크기·굵기(가늘게~아주 굵게)·기울임·정렬·글꼴</dd>
 <dt>내 도형</dt><dd>펜으로 그린 것을 고르고 '내 도형에 넣기' · 도형 고르기 창에서 SVG·PNG 파일도 가져와요</dd>
 <dt>인터넷 이모지·아이콘</dt><dd>도형 도구를 한 번 더 눌러 '인터넷에서 찾기' → 이모지(컬러) 또는 아이콘(선 도형)을 고르고 낱말을 넣거나 웃음·하트·별 같은 단추를 눌러요 · 한글 낱말은 영어로 바꿔 찾고, 모르는 낱말은 영어로 넣어 보세요(cat, rocket) · 고른 것은 내 도형에 저장돼서 인터넷 없이도 다시 써요 · 이모지는 그림 도장으로 붙고, 아이콘은 선 도형이 되어 색·채우기·글자를 바꿀 수 있어요 · 그림 출처: Iconify의 무료 모음</dd>
-<dt>손그림 가지</dt><dd>가지를 고르면 시작·중간·끝 점이 보여요 · 끌어서 모양을 바꾸고, ＋를 끌면 점이 늘어나요 · 중간 점을 두 번 탭하면 빠져요</dd>
 <dt>인쇄</dt><dd>⋯ 메뉴의 인쇄 · 프레임이 있으면 프레임마다 한 쪽</dd>
 <dt>저장</dt><dd>이 기기 브라우저에 자동 저장돼요 · 다른 기기로 옮기거나 지켜 두려면 모든 노트 백업 → 가져오기 · 홈 화면에 추가하면 앱처럼 열리고 인터넷 없이도 써요</dd>
 <dt>단축키</dt><dd>V 선택 · H 이동 · P 펜 · Y 형광펜 · E 지우개 · T 글 · M 마인드맵 · R 사각형 · O 원 · F 프레임 · L 레이저 · Ctrl+Z/Y</dd></dl>`})}
@@ -1596,10 +1590,8 @@ function openMMPop(){hidePops();const L=selItems(),it=L.find(i=>i.type==='mind')
   if(br){mmO={w:it.w,w1:it.w1||it.w*.3};h+=`<div class="bsec">굵기</div><div class="trow"><span class="pel2">시작</span><input type="range" id="mmW" min="25" max="300" value="100" aria-label="시작 굵기"><span class="pel2">끝</span><input type="range" id="mmW1" min="10" max="400" value="100" aria-label="끝 굵기"></div>`}
   else{h+=`<div class="bsec">글상자 모양</div><div class="frow">${chips('mbx',[['round','둥근 네모'],['rect','네모'],['pill','알약'],['ellipse','타원'],['line','밑줄'],['none','글자만']],cur('bx')||'round')}</div>
     <div class="bsec">글상자 채우기</div><div class="frow">${chips('mbf',[['auto','자동'],['solid','진하게'],['light','연하게'],['none','비우기']],cur('bf')||'auto')}</div>
-    <div class="bsec">가지 선 모양</div><div class="frow">${chips('mes',[['curve','곡선'],['straight','직선'],['elbow','꺾은선'],['taper','붓 (굵다 가늘게)'],['dash','점선']],cur('es')||'curve')}</div>
-    <div class="bsec">가지 굵기</div><div class="trow"><input type="range" id="mmEW" min="0.5" max="5" step="0.1" value="${cur('ew')||1}" aria-label="가지 굵기"><output id="mmEWv">${(cur('ew')||1).toFixed(1)}배</output></div>
-    <div class="uempty" style="font-size:12px">${root?'중심 주제에서 바꾸면 지도 전체가 바뀌어요':'이 가지와 그 아래 가지들이 함께 바뀌어요'}</div>`}
-  h+=`<div class="frow">${br?'<button class="chip" data-mact="tx">글자 모양</button>':''}<button class="chip" data-mact="link">링크·문서${it.links&&it.links.length?' '+it.links.length:''}</button>${!br&&it.parent?'<button class="chip" data-mact="root">중심 주제로 바꾸기</button>':''}${it.parent?'<button class="chip" data-mact="unlink">떼어서 새 주제로</button>':''}${br?'<button class="chip" data-mact="beauty">모양 다듬기</button>':''}</div>`;
+    <div class="uempty" style="font-size:12px">${root?'중심 주제에서 바꾸면 지도 전체 상자가 바뀌어요':'이 상자와 그 아래 상자들이 함께 바뀌어요'} · 가지 선 모양·굵기는 가지 선을 눌러 '가지 꾸미기'에서 바꿔요</div>`}
+  h+=`<div class="frow">${br?'<button class="chip" data-mact="tx">글자 모양</button>':''}${!br&&it.parent?'<button class="chip" data-mact="root">중심 주제로 바꾸기</button>':''}${br?'<button class="chip" data-mact="beauty">모양 다듬기</button>':''}${br&&it.parent?'<button class="chip" data-mact="unlink">떼어 내기</button>':''}</div>`;
   m.innerHTML=h;m.hidden=false}
 $('#mmpop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const d=b.dataset,L=selItems(),one=L.find(i=>i.type==='mind')||L.find(i=>i.type==='branch');if(!one)return;
   if(d.mc){recolor(d.mc);openMMPop();return}
@@ -1722,22 +1714,23 @@ function setESel(id){eSel=id;if(id){sel.clear();hidePops()}updCtx();req()}
 function startEdgeEdit(ch){if(editing)commitEdit();if(pre===null)pre=ser();eSel=ch.id;sel.clear();editing=ch.id;edEdge=true;updCtx();ed.hidden=false;ed.value=ch.et||'';ed.style.background=bgFill();ed.placeholder='가지 위에 쓸 말';ed.classList.add('brx');placeEd();const f=()=>{if(document.activeElement!==ed){ed.focus({preventScroll:true});const n=ed.value.length;ed.setSelectionRange(n,n)}};f();setTimeout(f,0);req()}
 function placeEdgeEd(ch){const p=byId(ch.parent);if(!p)return;const m=edgeLblPt(p,ch),z=cam.z,s=ed.style,sx=(m.x-cam.x)*z,sy=(m.y-cam.y)*z;s.fontSize='16px';s.fontWeight=600;s.lineHeight=1.4;s.padding='8px 12px';s.borderRadius='12px';s.color=colr('ink');s.fontFamily='';s.width='min(240px, 80vw)';s.textAlign='center';
   const w=Math.min(240,W*.8);s.left=clamp(sx-w/2,8,W-w-8)+'px';s.top=clamp(sy-22,60,H-180)+'px';s.height='0';s.height=Math.max(ed.scrollHeight,40)+'px'}
-function openEdgePop(){const e=eSelIt();if(!e)return;hidePops();const ch=e.ch,m=$('#mmpop'),cur=ch.ees||'',cl=ch.ec||'';
+let eScope='one';
+function eTargets(ch){if(eScope==='one')return null;const t=eScope==='all'?mmRoot(ch):ch;return[t,...[...descend(t.id,new Set())].map(byId).filter(Boolean)]}
+function eSet(ch,k,v){/* k: 'es' or 'ew'; per-line keys are 'ees'/'eew' */const L=eTargets(ch),pk='e'+k;if(!L){if(v==null)delete ch[pk];else ch[pk]=v;return}const t=L[0];for(const n of L){delete n[pk];if(n!==t)delete n[k]}if(v==null)delete t[k];else t[k]=v}
+function openEdgePop(){const e=eSelIt();if(!e)return;hidePops();const ch=e.ch,m=$('#mmpop'),cl=ch.ec||'',one=eScope==='one',T=one?ch:eScope==='all'?mmRoot(ch):ch,cur=one?ch.ees||'':T.es||'',cw=(one?ch.eew:null)||mmInh(T,'ew')||1;
   const chips=(a,list,cv)=>list.map(([v,l])=>`<button class="chip${String(cv)===String(v)?' on':''}" data-${a}="${v}">${l}</button>`).join('');
   const sw=`<button class="chip${!cl?' on':''}" data-ec="">상자 색</button>`+Object.keys(PAL).map(k=>`<button class="pc${cl===k?' on':''}" data-ec="${k}" style="background:${PAL[k][0]}" aria-label="${esc(CNAME[k]||k)}"></button>`).join('')+['#ff9500','#e91e63','#00a86b','#00bcd4','#795548'].map(c=>`<button class="pc${cl===c?' on':''}" data-ec="${c}" style="background:${c}" aria-label="색 ${c}"></button>`).join('')+`<label class="tb" style="position:relative;overflow:hidden;height:36px;font-size:13px">직접<input type="color" id="ecp" value="${isHex(cl)&&cl.length===7?cl:'#2456d6'}" style="position:absolute;inset:0;opacity:0;width:100%;height:100%" aria-label="가지 색 직접 고르기"></label>`;
-  m.innerHTML=`<div class="bsec">이 가지 꾸미기 <small style="font-weight:400;opacity:.7">· 이 선 하나만 바뀌어요</small></div><div class="bsec">가지 색</div><div class="bcr">${sw}</div>
-  <div class="bsec">선 모양</div><div class="frow">${chips('ees',[['','따라가기'],['curve','곡선'],['straight','직선'],['elbow','꺾은선'],['taper','붓'],['dash','점선']],cur)}</div>
-  <div class="bsec">굵기</div><div class="trow"><input type="range" id="eEW" min="0.5" max="6" step="0.1" value="${ch.eew||mmInh(ch,'ew')||1}" aria-label="가지 굵기"><output id="eEWv">${(ch.eew||mmInh(ch,'ew')||1).toFixed(1)}배</output></div>
-  <div class="bsec">가지 글자</div><div class="frow">${chips('efs',[[12,'작게'],[14,'보통'],[18,'크게'],[24,'아주 크게']],ch.efs||14)}<button class="chip" data-eact="text">${(ch.et||'').trim()?'글자 고치기':'글자 쓰기'}</button><button class="chip" data-eact="hand">${ch.ehw?'손글씨 고치기':'손글씨 쓰기'}</button>${hasELbl(ch)?'<button class="chip" data-eact="clrlbl">글자 지우기</button>':''}</div>
-  <div class="bsec">글자 놓기</div><div class="frow">${chips('elm',[['','선을 따라 휘게'],['box','선 위 상자']],ch.elm||'')}</div>
-  <div class="bsec">가지 끝에 붙이기</div><div class="frow"><button class="chip" data-eact="att">글상자·사진·영상·녹음…</button></div>
-  <div class="frow">${ch.eb?'<button class="chip" data-eact="flat">곧게 되돌리기</button>':''}<button class="chip" data-eact="unlink">연결 끊기</button></div>`;m.hidden=false}
-$('#mmpop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(!('ec'in d||'ees'in d||'elm'in d||d.efs||d.eact))return;e.stopPropagation();const x=eSelIt();if(!x)return;const ch=x.ch;
-  if(d.eact==='text'){$('#mmpop').hidden=true;startEdgeEdit(ch);return}if(d.eact==='hand'){$('#mmpop').hidden=true;edgeHand(ch);return}if(d.eact==='att'){$('#mmpop').hidden=true;attachMenu(ch);return}
+  m.innerHTML=`<div class="bsec">가지 꾸미기</div><div class="frow">${chips('esc',[['one','이 선만'],['sub','이 가지 아래 모두'],['all','지도 전체']],eScope)}</div>
+  <div class="bsec">선 모양</div><div class="frow">${chips('ees',[['','자동'],['curve','곡선'],['straight','직선'],['elbow','꺾은선'],['taper','붓'],['dash','점선']],cur)}</div>
+  <div class="bsec">굵기</div><div class="trow"><input type="range" id="eEW" min="0.5" max="6" step="0.1" value="${cw}" aria-label="가지 굵기"><output id="eEWv">${cw.toFixed(1)}배</output></div>
+  ${one?`<div class="bsec">이 선 색 <small style="font-weight:400;opacity:.7">· 상자와 아래 가지 색은 '상자 꾸미기'에서</small></div><div class="bcr">${sw}</div>
+  <div class="bsec">선 위 글자</div><div class="frow">${chips('efs',[[12,'작게'],[14,'보통'],[18,'크게'],[24,'아주 크게']],ch.efs||14)}</div><div class="frow">${chips('elm',[['','선을 따라 휘게'],['box','선 위 상자']],ch.elm||'')}${hasELbl(ch)?'<button class="chip" data-eact="clrlbl">글자·손글씨 지우기</button>':''}</div>`:`<div class="uempty" style="font-size:12px">${eScope==='all'?'지도의 모든 가지 선이 바뀌어요':'이 선과 그 아래 가지 선들이 바뀌어요'} · '자동'은 고른 배치(템플릿)에 맞는 선이에요</div>`}`;m.hidden=false}
+$('#mmpop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(!('ec'in d||'ees'in d||'elm'in d||d.esc||d.efs||d.eact))return;e.stopPropagation();const x=eSelIt();if(!x)return;const ch=x.ch;
+  if(d.esc){eScope=d.esc;openEdgePop();return}
   if('elm'in d){pre=ser();if(d.elm)ch.elm=d.elm;else delete ch.elm;fitEdge(ch);commit();openEdgePop();return}if(d.eact==='clrlbl'){pre=ser();delete ch.et;delete ch.ehw;commit();openEdgePop();return}
-  pre=ser();if('ec'in d){if(d.ec)ch.ec=d.ec;else delete ch.ec}else if('ees'in d){if(d.ees)ch.ees=d.ees;else delete ch.ees}else if(d.efs){ch.efs=+d.efs;if(ch.efs===14)delete ch.efs;fitEdge(ch)}else if(d.eact==='flat')delete ch.eb;else if(d.eact==='unlink'){delete ch.parent;delete ch.eb;eSel=null;commit();$('#mmpop').hidden=true;toast('연결을 끊었어요');return}
+  pre=ser();if('ec'in d){if(d.ec)ch.ec=d.ec;else delete ch.ec}else if('ees'in d)eSet(ch,'es',d.ees||null);else if(d.efs){ch.efs=+d.efs;if(ch.efs===14)delete ch.efs;fitEdge(ch)}
   commit();openEdgePop()});
-$('#mmpop').addEventListener('input',e=>{const x=eSelIt();if(!x)return;if(e.target.id==='eEW'){if(pre===null)pre=ser();const v=+e.target.value;$('#eEWv').textContent=v.toFixed(1)+'배';x.ch.eew=v;req()}});
+$('#mmpop').addEventListener('input',e=>{const x=eSelIt();if(!x)return;if(e.target.id==='eEW'){if(pre===null)pre=ser();const v=+e.target.value;$('#eEWv').textContent=v.toFixed(1)+'배';eSet(x.ch,'ew',v===1&&eScope!=='one'?null:v);req()}});
 $('#mmpop').addEventListener('change',e=>{const x=eSelIt();if(!x)return;if(e.target.id==='eEW')commit();else if(e.target.id==='ecp'){pre=ser();x.ch.ec=e.target.value;commit();openEdgePop()}});
 
 /* ---------- brushes ---------- */
@@ -1885,7 +1878,7 @@ async function attachClip(ref,blob,name,dur){const it=byId(ref.item),l=it&&(it.l
   const nid=note.id;if(cdb&&cuid){const r=await cloudBlob(blob,mid);if(r){const n=notes.find(x=>x.id===nid),x=n&&n.items.find(i=>i.id===ref.item),y=x&&(x.links||[]).find(z=>z.id===ref.link),z=y&&(y.clips||[]).find(q=>q.id===c.id);if(z){Object.assign(z,r);n.updated=Date.now();IDB.put(plain(n)).catch(()=>{});cloud(()=>pushNote(n))}}}}
 
 /* ---------- snap-to-connect & peek ---------- */
-function SNAPPABLE(it){return!!it&&(it.type==='mind'||isShape(it)||it.type==='text'||it.type==='image'||it.type==='group')}
+function SNAPPABLE(it){return!!it&&(it.type==='mind'||isShape(it)||it.type==='text'||it.type==='image'||it.type==='video'||it.type==='audio'||it.type==='group')}
 function EDG(it){return it.type==='mind'||isShape(it)||it.type==='text'||it.type==='image'||it.type==='video'||it.type==='audio'||it.type==='group'}
 function findSnap(it){const b=bb(it),HD=mindInfo().hid,ex=descend(it.id,new Set([it.id])),lim=34/cam.z;let best=null,bd=Infinity;for(const id of[...ex]){for(const m of note.items)if(m.g===id){ex.add(m.id);descend(m.id,ex)}}
   for(const t of note.items){if(ex.has(t.id)||HD.has(t.id))continue;let d=Infinity;
