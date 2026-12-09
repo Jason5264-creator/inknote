@@ -132,7 +132,12 @@ body.pres header,body.pres #tools,body.pres #ctx,body.pres #zoom,body.pres #hint
 .pestage{flex:1;display:grid;place-items:center;min-height:0;padding:6px;overflow:hidden}
 #pec{display:block;touch-action:none;border-radius:4px}
 .petools,.pepre{display:flex;gap:4px;overflow-x:auto;padding:4px 0;scrollbar-width:none;justify-content:safe center}
-#pe .chip{border-color:rgba(255,255,255,.25);color:#f2f2f2;flex:none}
+#pe .chip{border-color:rgba(255,255,255,.25);color:#f2f2f2;flex:none}#pe .chip.on{background:#fff;color:#111}#pe .chip.pri{background:#86a6ff;color:#0d1530;border-color:#86a6ff}
+#petx{display:flex;flex-direction:column;gap:4px;max-width:760px;width:100%;margin:0 auto}#petx[hidden],.pepre[hidden],.pesl[hidden],#petx [hidden]{display:none}
+.perow{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:2px 4px}.perow b{flex:none;font-size:14px}.pel{flex:none;font-size:13px;opacity:.75}
+#peT{flex:1;min-width:0;background:#1d2027;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 10px;font:inherit;font-size:16px;resize:none}
+#peF{background:#1d2027;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:4px;flex:none}#peZ,#peR{flex:1;min-width:70px}
+.pecw{padding:3px!important;position:relative}.pecw span{display:block;width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.4)}.pecw.on{background:#86a6ff!important}.pecw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .pesl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 18px;padding:2px 8px;max-width:760px;margin:0 auto;width:100%}
 .pesl label{display:flex;align-items:center;gap:10px;font-size:13px;white-space:nowrap}.pesl input{flex:1;accent-color:#86a6ff;height:34px}
 #rec{position:fixed;inset:0;z-index:50;background:rgba(10,15,25,.4);display:grid;place-items:center;padding:16px}#rec[hidden]{display:none}
@@ -292,7 +297,8 @@ body.finding #zoom{display:none}body.pres #find{display:none}
 <div id="pe" hidden role="dialog" aria-modal="true" aria-label="사진 편집">
   <div class="peh"><button class="tb" id="peCancel">취소</button><b>사진 편집</b><button class="tb pri" id="peSave">적용</button></div>
   <div class="pestage"><canvas id="pec"></canvas></div>
-  <div class="petools"><button class="tb" data-pe="rot" data-i="rot">회전</button><button class="tb" data-pe="flip" data-i="flip">좌우 뒤집기</button><button class="tb" data-pe="crop" id="peCrop" data-i="crop">자르기</button><button class="tb" data-pe="reset" data-i="undo">처음으로</button></div>
+  <div class="petools"><button class="tb" data-pe="rot" data-i="rot">회전</button><button class="tb" data-pe="flip" data-i="flip">좌우 뒤집기</button><button class="tb" data-pe="crop" id="peCrop" data-i="crop">자르기</button><button class="tb" data-pe="text" data-i="text">글자</button><button class="tb" data-pe="cap" data-i="note">캡션</button><button class="tb" data-pe="reset" data-i="undo">처음으로</button></div>
+  <div id="petx" hidden></div>
   <div class="pepre"><button class="chip" data-pp="orig">원본</button><button class="chip" data-pp="bright">밝게</button><button class="chip" data-pp="vivid">선명하게</button><button class="chip" data-pp="warm">따뜻하게</button><button class="chip" data-pp="cool">차갑게</button><button class="chip" data-pp="gray">흑백</button><button class="chip" data-pp="sepia">세피아</button></div>
   <div class="pesl"><label>밝기<input type="range" id="pB" min="-100" max="100" value="0"></label><label>대비<input type="range" id="pC" min="-100" max="100" value="0"></label><label>채도<input type="range" id="pS" min="-100" max="100" value="0"></label><label>색온도<input type="range" id="pW" min="-100" max="100" value="0"></label></div>
 </div>
@@ -367,7 +373,7 @@ function gradCols(C){if(!C||!C.g)return null;if(C.g==='cu')return[C.c1||'#ff5f6d
 function gradStops(gr,g,C){const soft=(C.gs==null?100:C.gs)/100,pos=(C.gp==null?50:C.gp)/100,a=Math.max(0,Math.min(1,pos-soft/2)),b=Math.max(a,Math.min(1,pos+soft/2)),n=g.length-1;if(a>0)gr.addColorStop(0,g[0]);g.forEach((col,i)=>gr.addColorStop(b>a?a+(b-a)*i/n:Math.min(1,a+(i?1e-4:0)),col));if(b<1)gr.addColorStop(1,g[n])}
 function rnd(seed){let h=2166136261;for(const ch of String(seed)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%10000)/10000}}
 const fontLoaded=new Set(['base']);
-function loadFont(k){const t=TF[k];if(!t||!t.g||fontLoaded.has(k))return;fontLoaded.add(k);const l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${t.g}&display=swap`;l.onload=()=>{try{document.fonts.load(`400 20px ${t.f}`,'가나다abc').then(()=>{if(note)for(const i of note.items)if(i.ff===k)i._k=null;req();if(editing)placeEd();if(typeof txPreview==='function')txPreview()}).catch(()=>{})}catch(e){}};document.head.appendChild(l)}
+function loadFont(k){const t=TF[k];if(!t||!t.g||fontLoaded.has(k))return;fontLoaded.add(k);const l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${t.g}&display=swap`;l.onload=()=>{try{document.fonts.load(`400 20px ${t.f}`,'가나다abc').then(()=>{if(note)for(const i of note.items)if(i.ff===k)i._k=null;req();if(editing)placeEd();if(typeof txPreview==='function')txPreview();if(!$('#pe').hidden)peQ()}).catch(()=>{})}catch(e){}};document.head.appendChild(l)}
 function fontStr(it,dw,fs){return`${it.ital?'italic ':''}${Math.min(it.fw||dw,700)} ${fs}px ${fontOf(it)}`}
 function fontOf(it){const t=it.ff&&TF[it.ff];if(!t||!t.f)return FF;loadFont(it.ff);return t.f+','+FF}
 /* rotation (deg) and slant (deg) of a text box, about its centre */
@@ -999,7 +1005,7 @@ $('#title').addEventListener('input',()=>{if(!note)return;note.title=$('#title')
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')$('#title').blur()});
 function drawer(o){$('#drawer').classList.toggle('open',o);$('#scrim').hidden=!o;if(o){renderList();status();checkVer()}}
 /* ---------- app version / refresh ---------- */
-const APPV='2026.12.07-5';
+const APPV='2026.12.09-1';
 $('#ver').textContent='버전 '+APPV;
 let verChecked=0;
 async function latestV(){const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)throw new Error('http');const m=(await r.text()).match(/const APPV='([^']+)'/);return m?m[1]:null}
@@ -1074,6 +1080,7 @@ function help(){modal({title:'사용법',cancel:null,ok:'알겠어요',html:`<dl
 <dt>발표</dt><dd>프레임 도구로 장면을 만들고 ▶ · 순서는 프레임을 골라 앞으로/뒤로</dd>
 <dt>사진·영상·녹음</dt><dd>카메라 버튼으로 찍거나 고르기 · 오디오 녹음 · 사진을 골라 사진 편집(회전·자르기·밝기·필터)</dd>
 <dt>사진 늘이기·회전</dt><dd>사진을 고르면 네 모서리, 네 변, 위쪽 둥근 손잡이가 생겨요 · 모서리를 끌면 비율 그대로 크기를 바꾸고, 변을 끌면 옆이나 위아래로 늘이거나 줄여요 · 둥근 손잡이를 돌리면 회전해요(0°·90°·180° 근처에서 딱 맞춰져요) · 되돌리기(Undo)로 원래대로 돌아가요</dd>
+<dt>사진에 글자·캡션</dt><dd>사진을 고르고 '사진 편집' → '글자'를 누르면 사진 위에 글자가 생겨요 · 끌어서 옮기고, 아래에서 색·모양(그림자·테두리·상자)·굵게·글꼴·크기·기울기를 바꿔요 · 글자를 여러 개 넣을 수 있어요 · '캡션'은 사진 아래 흰 띠·검은 띠나 사진 위 반투명 띠에 설명을 붙여요 · 글자나 캡션을 누르면 다시 고치고, '지우기'로 빼요 · 적용한 뒤 다시 사진 편집을 열어도 원본 사진과 글자가 그대로 살아 있어 고칠 수 있어요</dd>
 <dt>레이저</dt><dd>레이저 도구(L) 또는 발표 중 레이저 버튼</dd>
 <dt>가지 접기</dt><dd>가지를 고르고 접기 · 접힌 가지의 +숫자를 탭하면 펼쳐져요</dd>
 <dt>음성</dt><dd>마이크로 받아쓰기(선택한 글에 이어 쓰기) · 읽기 버튼으로 읽어주기</dd>
@@ -1195,7 +1202,7 @@ $('#recCancel').onclick=()=>{if(rec){rec.cancel=true;rec.mr.stop()}recFor=null;$
 
 /* ---------- photo editor ---------- */
 const PE={};let peRaf=0;const pec=$('#pec');
-async function openPE(it){if(editing)commitEdit();const im=await mediaImg(it.mid);if(!im)return toast('사진을 불러오지 못했어요');Object.assign(PE,{id:it.id,src:im,rot:0,flip:false,crop:null,gray:false,sepia:false,cropping:false,d0:null,dragCrop:null,prev:null});['pB','pC','pS','pW'].forEach(k=>$('#'+k).value=0);$('#peCrop').classList.remove('on');$('#pe').hidden=false;peQ()}
+async function openPE(it){if(editing)commitEdit();const q=it.pe,o=q&&q.o&&await mediaImg(q.o),im=o||await mediaImg(it.mid);if(!im)return toast('사진을 불러오지 못했어요');const S=o?q:{};Object.assign(PE,{id:it.id,o:o?q.o:it.mid,src:im,rot:S.rot||0,flip:!!S.flip,crop:S.crop||null,gray:!!S.gray,sepia:!!S.sepia,cropping:false,d0:null,dragCrop:null,prev:null,dt:null,sel:null,tx:(S.tx||[]).map(t=>({...t})),cap:S.cap?{...S.cap}:null});['pB','pC','pS','pW'].forEach((k,i)=>$('#'+k).value=(S.f||[])[i]||0);for(const t of[...PE.tx,PE.cap])if(t&&t.ff)loadFont(t.ff);pePanel();$('#peCrop').classList.remove('on');$('#pe').hidden=false;peQ()}
 function peBase(maxSide,full){const im=PE.src,iw=im.naturalWidth,ih=im.naturalHeight,q=PE.rot%180!==0,sw=q?ih:iw,sh=q?iw:ih,cr=(!full&&PE.crop)||{x:0,y:0,w:1,h:1},cw=sw*cr.w,ch=sh*cr.h,k=Math.min(1,maxSide/Math.max(cw,ch));
   const c=document.createElement('canvas');c.width=Math.max(1,Math.round(cw*k));c.height=Math.max(1,Math.round(ch*k));const x=c.getContext('2d');x.scale(k,k);x.translate(-cr.x*sw+sw/2,-cr.y*sh+sh/2);x.rotate(PE.rot*Math.PI/180);if(PE.flip)x.scale(-1,1);x.drawImage(im,-iw/2,-ih/2);return c}
 function peFilter(c){const b=+$('#pB').value,ct=+$('#pC').value,s=+$('#pS').value,wm=+$('#pW').value;if(!b&&!ct&&!s&&!wm&&!PE.gray&&!PE.sepia)return c;
@@ -1205,21 +1212,61 @@ function peFilter(c){const b=+$('#pB').value,ct=+$('#pC').value,s=+$('#pS').valu
   x.putImageData(d,0,0);return c}
 const peQ=()=>{if(!peRaf)peRaf=requestAnimationFrame(peRender)};
 function peRender(){peRaf=0;if($('#pe').hidden||!PE.src)return;const st=$('.pestage');PE.prev=peFilter(peBase(Math.min(1400,Math.max(st.clientWidth,st.clientHeight)*Math.min(2,devicePixelRatio||1)),PE.cropping));peDraw()}
-function peDraw(){const c=PE.prev,st=$('.pestage');if(!c)return;pec.width=c.width;pec.height=c.height;const k=Math.min((st.clientWidth-12)/c.width,(st.clientHeight-12)/c.height);pec.style.width=c.width*k+'px';pec.style.height=c.height*k+'px';const x=pec.getContext('2d');x.drawImage(c,0,0);
+function peDraw(){const c0=PE.prev,st=$('.pestage');if(!c0)return;const c=PE.cropping?c0:peCompose(c0,PE.sel);pec.width=c.width;pec.height=c.height;const k=Math.min((st.clientWidth-12)/c.width,(st.clientHeight-12)/c.height);pec.style.width=c.width*k+'px';pec.style.height=c.height*k+'px';const x=pec.getContext('2d');x.drawImage(c,0,0);
   if(PE.cropping){const r=PE.dragCrop||PE.crop;if(r){x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.rect(0,0,c.width,c.height);x.rect(r.x*c.width,r.y*c.height,r.w*c.width,r.h*c.height);x.fill('evenodd');x.strokeStyle='#fff';x.lineWidth=2/k;x.strokeRect(r.x*c.width,r.y*c.height,r.w*c.width,r.h*c.height)}}}
 const peN=e=>{const r=pec.getBoundingClientRect();return{x:clamp((e.clientX-r.left)/r.width,0,1),y:clamp((e.clientY-r.top)/r.height,0,1)}};
-pec.addEventListener('pointerdown',e=>{if(!PE.cropping)return;try{pec.setPointerCapture(e.pointerId)}catch(_){}PE.d0=peN(e);PE.dragCrop=null});
-pec.addEventListener('pointermove',e=>{if(!PE.d0)return;const p=peN(e),a=PE.d0;PE.dragCrop={x:Math.min(a.x,p.x),y:Math.min(a.y,p.y),w:Math.abs(p.x-a.x),h:Math.abs(p.y-a.y)};peDraw()});
-pec.addEventListener('pointerup',()=>{if(PE.d0&&PE.dragCrop&&PE.dragCrop.w>.03&&PE.dragCrop.h>.03)PE.crop=PE.dragCrop;PE.d0=null;PE.dragCrop=null;peDraw()});
+pec.addEventListener('pointerdown',e=>{if(!PE.cropping){const D=PE._d;if(!D)return;const p=peN(e),X0=p.x*D.w,Y0=p.y*(D.h+D.ch);let hit=null;for(const t of[...PE.tx].reverse()){const b=D.bx.get(t.id);if(b&&Math.abs(X0-b.cx)<=b.w/2+8&&Math.abs(Y0-b.cy)<=b.h/2+8){hit=t;break}}
+    if(hit){try{pec.setPointerCapture(e.pointerId)}catch(_){}const b=D.bx.get(hit.id);PE.dt={t:hit,ox:X0-b.cx,oy:Y0-b.cy};if(PE.sel!==hit.id)peSel(hit.id)}else if(D.cap&&Y0>=D.cap.y)peSel('cap');else if(PE.sel){PE.sel=null;pePanel();peDraw()}return}try{pec.setPointerCapture(e.pointerId)}catch(_){}PE.d0=peN(e);PE.dragCrop=null});
+pec.addEventListener('pointermove',e=>{if(PE.dt){const D=PE._d,p=peN(e),t=PE.dt.t;t.x=clamp((p.x*D.w-PE.dt.ox)/D.w,0,1);t.y=clamp((p.y*(D.h+D.ch)-PE.dt.oy)/D.h,0,1);peDraw();return}if(!PE.d0)return;const p=peN(e),a=PE.d0;PE.dragCrop={x:Math.min(a.x,p.x),y:Math.min(a.y,p.y),w:Math.abs(p.x-a.x),h:Math.abs(p.y-a.y)};peDraw()});
+pec.addEventListener('pointerup',()=>{if(PE.dt){PE.dt=null;return}if(PE.d0&&PE.dragCrop&&PE.dragCrop.w>.03&&PE.dragCrop.h>.03)PE.crop=PE.dragCrop;PE.d0=null;PE.dragCrop=null;peDraw()});
 document.querySelector('.petools').addEventListener('click',e=>{const b=e.target.closest('[data-pe]');if(!b)return;const a=b.dataset.pe;
   if(a==='rot'){PE.rot=(PE.rot+90)%360;PE.crop=null}else if(a==='flip'){PE.flip=!PE.flip;PE.crop=null}
   else if(a==='crop'){PE.cropping=!PE.cropping;b.classList.toggle('on',PE.cropping);if(PE.cropping)toast('사진 위를 끌어 남길 부분을 고르고 자르기를 다시 누르세요')}
-  else if(a==='reset'){Object.assign(PE,{rot:0,flip:false,crop:null,gray:false,sepia:false,cropping:false});$('#peCrop').classList.remove('on');['pB','pC','pS','pW'].forEach(k=>$('#'+k).value=0)}peQ()});
+  else if(a==='text'){if(PE.cropping){PE.cropping=false;$('#peCrop').classList.remove('on')}const t={id:uid(),t:'',x:.5,y:.5,s:.09,c:'#ffffff',ff:null,fw:700,st:'shadow',r:0};PE.tx.push(t);peSel(t.id,true)}
+  else if(a==='cap'){if(PE.cropping){PE.cropping=false;$('#peCrop').classList.remove('on')}if(!PE.cap)PE.cap={t:'',m:'white',s:.05,c:null,ff:null,fw:400,al:'c'};peSel('cap',true)}
+  else if(a==='reset'){Object.assign(PE,{rot:0,flip:false,crop:null,gray:false,sepia:false,cropping:false,tx:[],cap:null,sel:null});pePanel();$('#peCrop').classList.remove('on');['pB','pC','pS','pW'].forEach(k=>$('#'+k).value=0)}peQ()});
 document.querySelector('.pepre').addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(!b)return;const P={orig:[0,0,0,0],bright:[25,5,5,0],vivid:[5,22,35,0],warm:[5,5,10,35],cool:[0,5,0,-35],gray:[0,12,0,0],sepia:[0,5,0,0]}[b.dataset.pp];[['pB',0],['pC',1],['pS',2],['pW',3]].forEach(([k,i])=>$('#'+k).value=P[i]);PE.gray=b.dataset.pp==='gray';PE.sepia=b.dataset.pp==='sepia';peQ()});
 ['pB','pC','pS','pW'].forEach(k=>$('#'+k).addEventListener('input',peQ));
 $('#peCancel').onclick=()=>{$('#pe').hidden=true;PE.prev=null};
-$('#peSave').onclick=async()=>{const it=byId(PE.id);if(!it||!PE.src){$('#pe').hidden=true;return}$('#peSave').disabled=true;try{PE.cropping=false;const c=peFilter(peBase(1600));const r=await compress(c),mid=await storeMedia(r.d);pre=ser();it.mid=mid;it.h=it.w*c.height/c.width;commit();toast('사진을 바꿨어요 · 되돌리기로 원래대로 돌릴 수 있어요')}catch(e){toast('사진을 저장하지 못했어요')}$('#peSave').disabled=false;$('#pe').hidden=true;PE.prev=null};
+$('#peSave').onclick=async()=>{const it=byId(PE.id);if(!it||!PE.src){$('#pe').hidden=true;return}$('#peSave').disabled=true;try{PE.cropping=false;const tx=PE.tx.filter(t=>t.t.trim()),cap=PE.cap&&PE.cap.t.trim()?PE.cap:null;PE.tx=tx;PE.cap=cap;const c=peCompose(peFilter(peBase(1600)),null);const r=await compress(c,{max:1600,budget:400000}),mid=await storeMedia(r.d);pre=ser();it.mid=mid;it.h=it.w*c.height/c.width;it.pe={o:PE.o,rot:PE.rot,flip:PE.flip,crop:PE.crop,gray:PE.gray,sepia:PE.sepia,f:['pB','pC','pS','pW'].map(k=>+$('#'+k).value),tx,cap};commit();toast('사진을 바꿨어요 · 되돌리기로 원래대로 돌릴 수 있어요')}catch(e){toast('사진을 저장하지 못했어요')}$('#peSave').disabled=false;$('#pe').hidden=true;PE.prev=null};
 addEventListener('resize',()=>{if(!$('#pe').hidden)peQ()});
+/* photo editor: text on photo + caption (kept editable in it.pe with the original photo) */
+const PECOL=['#ffffff','#111111','#ff4d4f','#ffd43b','#4dabf7','#f783ac','#51cf66','#ff922b'];
+const peFont=(L,fs)=>`${(L.fw||400)>=700?700:400} ${fs}px ${fontOf(L)}`;
+const peLum=h=>{h=String(h||'#fff').replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');const n=parseInt(h,16);return((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
+function peCompose(src,selId){const w=src.width,h=src.height,cap=PE.cap,u=Math.max(w,h);let ch=0,cl=null,cfs=0,lh=0;
+  if(cap&&(cap.t.trim()||selId==='cap')){cfs=Math.max(9,cap.s*w);mc.font=peFont(cap,cfs);cl=wrap(cap.t.trim()?cap.t:'캡션을 입력하세요',w*.9,peFont(cap,cfs));lh=cfs*1.35;if(cap.m!=='on')ch=Math.round(cl.length*lh+cfs*1.2)}
+  const c=document.createElement('canvas');c.width=w;c.height=h+ch;const x=c.getContext('2d');if(ch){x.fillStyle=cap.m==='dark'?'#111':'#fff';x.fillRect(0,0,w,h+ch)}x.drawImage(src,0,0);PE._d={w,h,ch,cap:null,bx:new Map()};
+  if(cl){x.save();x.font=peFont(cap,cfs);x.textBaseline='middle';x.textAlign=cap.al==='l'?'left':'center';const tx=cap.al==='l'?w*.05:w/2;let y0,top;
+    if(cap.m==='on'){const bh=cl.length*lh+cfs*.9;top=h-bh;y0=top+cfs*.45+lh/2;x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,top,w,bh);x.fillStyle=cap.c||'#fff'}else{top=h;y0=h+cfs*.6+lh/2;x.fillStyle=cap.c||(cap.m==='dark'?'#fff':'#222')}
+    if(!cap.t.trim())x.globalAlpha=.45;cl.forEach((l,i)=>x.fillText(l,tx,y0+i*lh));x.restore();PE._d.cap={y:top,h:h+ch-top||cl.length*lh+cfs*.9}
+    if(selId==='cap'){x.save();x.strokeStyle='#86a6ff';x.lineWidth=Math.max(2,u*.004);x.setLineDash([u*.012,u*.008]);x.strokeRect(2,top+2,w-4,(cap.m==='on'?h:h+ch)-top-4);x.restore()}}
+  for(const L of PE.tx){const ph=!L.t.trim();if(ph&&L.id!==selId)continue;const fs=Math.max(8,L.s*w),ls=(ph?'글자를 입력하세요':L.t).split('\n'),lh2=fs*1.25;x.save();x.font=peFont(L,fs);x.textAlign='center';x.textBaseline='middle';
+    const tw=Math.max(...ls.map(l=>x.measureText(l).width)),th=ls.length*lh2,cx=L.x*w,cy=L.y*h,pd=fs*.3;x.translate(cx,cy);if(L.r)x.rotate(L.r*Math.PI/180);if(ph)x.globalAlpha=.5;const light=peLum(L.c)>.55;
+    if(L.st==='box'){x.fillStyle=light?'rgba(0,0,0,.55)':'rgba(255,255,255,.82)';rr(x,-tw/2-pd,-th/2-pd*.6,tw+pd*2,th+pd*1.2,fs*.25);x.fill()}
+    else if(L.st==='shadow'){x.shadowColor=light?'rgba(0,0,0,.7)':'rgba(255,255,255,.7)';x.shadowBlur=fs*.18;x.shadowOffsetY=fs*.04}
+    ls.forEach((l,i)=>{const y=-th/2+lh2*(i+.5);if(L.st==='outline'){x.lineJoin='round';x.lineWidth=fs*.16;x.strokeStyle=light?'#000':'#fff';x.strokeText(l,0,y)}x.fillStyle=L.c||'#fff';x.fillText(l,0,y)});
+    x.shadowColor='transparent';if(L.id===selId){x.strokeStyle='#86a6ff';x.lineWidth=Math.max(2,u*.004);x.setLineDash([u*.012,u*.008]);x.strokeRect(-tw/2-pd,-th/2-pd*.6,tw+pd*2,th+pd*1.2)}x.restore();
+    PE._d.bx.set(L.id,{cx,cy,w:tw+pd*2,h:th+pd*1.2})}
+  return c}
+function pePanel(){const P=$('#petx'),s=PE.sel,L=s==='cap'?PE.cap:PE.tx.find(t=>t.id===s);if(!L){PE.sel=null;P.hidden=true;$('.pepre').hidden=$('.pesl').hidden=false;return}
+  P.hidden=false;$('.pepre').hidden=$('.pesl').hidden=true;const cap=s==='cap',ta=$('#peT');if(ta.value!==L.t)ta.value=L.t;ta.placeholder=cap?'캡션을 입력하세요':'글자를 입력하세요';
+  const on=(sel,f)=>P.querySelectorAll(sel).forEach(b=>b.classList.toggle('on',f(b)));
+  on('[data-pc]',b=>b.dataset.pc===(L.c||''));on('[data-ps]',b=>b.dataset.ps===L.st);on('[data-pm]',b=>b.dataset.pm===L.m);on('[data-pa]',b=>b.dataset.pa===(L.al||'c'));on('[data-pw]',()=>(L.fw||400)>=700);
+  P.querySelectorAll('.pe-t').forEach(e=>e.hidden=cap);P.querySelectorAll('.pe-c').forEach(e=>e.hidden=!cap);$('#peF').value=L.ff||'base';$('#peZ').value=Math.round(L.s*1000);$('#peR').value=L.r||0;$('#peK').textContent=cap?'캡션':'글자'}
+function peSel(id,focus){PE.sel=id;pePanel();peDraw();if(focus)setTimeout(()=>{const t=$('#peT');t.focus();t.select()},30)}
+function peTgt(){return PE.sel==='cap'?PE.cap:PE.tx.find(t=>t.id===PE.sel)}
+$('#petx').innerHTML=`<div class="perow"><b id="peK">글자</b><textarea id="peT" rows="2"></textarea><button class="chip" data-pt="del">지우기</button><button class="chip pri" data-pt="done">완료</button></div>
+  <div class="perow"><button class="chip pecw" data-pc="" title="자동 색"><span style="background:linear-gradient(135deg,#fff 50%,#222 50%)"></span></button>${PECOL.map(c=>`<button class="chip pecw" data-pc="${c}" title="${c}"><span style="background:${c}"></span></button>`).join('')}<label class="chip pecw" title="직접 고르기"><input type="color" id="peCp" value="#ffffff"><span style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></span></label></div>
+  <div class="perow pe-t"><span class="pel">모양</span>${[['shadow','그림자'],['outline','테두리'],['box','상자'],['none','없음']].map(([k,l])=>`<button class="chip" data-ps="${k}">${l}</button>`).join('')}<button class="chip" data-pw>굵게</button></div>
+  <div class="perow pe-c"><span class="pel">위치</span>${[['white','아래 흰 띠'],['dark','아래 검은 띠'],['on','사진 위']].map(([k,l])=>`<button class="chip" data-pm="${k}">${l}</button>`).join('')}<button class="chip" data-pa="l">왼쪽</button><button class="chip" data-pa="c">가운데</button><button class="chip" data-pw>굵게</button></div>
+  <div class="perow"><span class="pel">글꼴</span><select id="peF">${Object.entries(TF).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('')}</select><span class="pel">크기</span><input type="range" id="peZ" min="20" max="300" step="1"><span class="pel pe-t">기울기</span><input class="pe-t" type="range" id="peR" min="-45" max="45" step="1"></div>`;
+$('#petx').addEventListener('click',e=>{const L=peTgt();if(!L)return;const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.pt==='del'){if(PE.sel==='cap')PE.cap=null;else PE.tx=PE.tx.filter(t=>t!==L);PE.sel=null}else if(d.pt==='done'){PE.sel=null;$('#peT').blur()}
+  else if('pc'in d)L.c=d.pc||null;else if(d.ps)L.st=d.ps;else if(d.pm)L.m=d.pm;else if(d.pa)L.al=d.pa;else if('pw'in d)L.fw=(L.fw||400)>=700?400:700;pePanel();peDraw()});
+$('#petx').addEventListener('input',e=>{const L=peTgt();if(!L)return;const id=e.target.id;if(id==='peT')L.t=e.target.value;else if(id==='peZ')L.s=+e.target.value/1000;else if(id==='peR')L.r=+e.target.value;else if(id==='peCp'){L.c=e.target.value;pePanel()}peDraw()});
+$('#petx').addEventListener('change',e=>{const L=peTgt();if(!L||e.target.id!=='peF')return;L.ff=e.target.value==='base'?null:e.target.value;loadFont(e.target.value);peDraw()});
+
 
 /* ---------- hand-drawn branches (iMindMap style) ---------- */
 function brRS(it){const p=it.pts,key=p[0]+','+p[1]+','+p.length+','+p[p.length-3]+','+p[p.length-2];if(it._rk===key)return it._rs;
