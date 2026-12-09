@@ -1190,7 +1190,7 @@ $('#title').addEventListener('input',()=>{if(!note)return;note.title=$('#title')
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')$('#title').blur()});
 function drawer(o){$('#drawer').classList.toggle('open',o);$('#scrim').hidden=!o;if(o){renderList();status();checkVer()}}
 /* ---------- app version / refresh ---------- */
-const APPV='2026.12.09-10';
+const APPV='2026.12.09-11';
 $('#ver').textContent='버전 '+APPV;
 let verChecked=0;
 async function latestV(){const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)throw new Error('http');const m=(await r.text()).match(/const APPV='([^']+)'/);return m?m[1]:null}
@@ -1244,6 +1244,7 @@ function modal({title,body='',input=null,ok='확인',cancel='취소',danger=fals
   const done=(r,v)=>{m.hidden=true;m.onclick=m.onkeydown=null;res(r&&v!==undefined?v:r?(inp?inp.value:true):(inp?null:false))};
   m.onclick=e=>{const b=e.target.closest('[data-r]');if(b)done(b.dataset.r==='1',b.dataset.v);else if(e.target===m)done(false)};m.onkeydown=e=>{if(e.key==='Enter'&&inp)done(true);if(e.key==='Escape')done(false)}})}
 const HELP_EN=`<dl><dt>Language</dt><dd>Settings → Language → choose 한국어 or English. The app reloads in that language · Your notes are not changed · The first time, the app follows your device language · The full user manual is under Settings → 'User manual'</dd>
+<dt>User manual</dt><dd>Settings → 'User manual' opens a complete guide to every feature in a new window · It opens in the current language; the '한국어' button at the top of the English manual opens the Korean version</dd>
 <dt>Settings</dt><dd>Tap the gear above the notes list or 'Settings' in the ⋯ menu → your name and logo (a photo) appear above the notes list and at the top left · 'Upgrade to latest version' gets the newest version, and 'Copy address' / 'Share' send the app address to others · Name and logo are saved on this device</dd>
 <dt>Folders</dt><dd>Use the folder+ button at the top of the ☰ notes list to make a folder · ＋ on a folder row makes a new note in it · The folder→ button next to a note (drag and drop on a computer) moves it to another folder · Rename or delete from the folder's ⋯ (notes are kept and moved out)</dd>
 <dt>Calendar</dt><dd>'Insert calendar' in the ⋯ menu or the camera button → choose day, week, month or year · A calendar page for today appears in the note; write and draw on it with the pen or highlighter, type with text boxes, and attach photos and recordings · ‹ › at the top right goes to the previous or next calendar (a new one is made beside it if missing) · Double-tap a date in a month or week calendar to open that day, or a month in a year calendar to open that month · Select a calendar to jump with 'Today' or 'Day / Week / Month / Year calendar' · Dragging a calendar moves what's written on it; deleting it deletes them too (undo works) · Red days are Sundays and public holidays · Korean public holidays (including the lunar New Year, Chuseok and Buddha's Birthday) and substitute holidays are calculated each year · One-off holidays such as election days are not shown</dd>
@@ -1288,7 +1289,8 @@ const HELP_EN=`<dl><dt>Language</dt><dd>Settings → Language → choose 한국�
 <dt>Saving</dt><dd>Notes are saved automatically in this device's browser · To move them to another device or keep them safe, Back up all notes → Import · Add to the home screen to open it like an app and use it offline</dd>
 <dt>Shortcuts</dt><dd>V select · H pan · P pen · Y highlighter · E eraser · T text · M mind map · R rectangle · O circle · F frame · L laser · Ctrl+Z/Y</dd></dl>`;
 function help(){modal({title:'사용법',cancel:null,ok:'알겠어요',html:EN?HELP_EN:`<dl>
-<dt>언어</dt><dd>설정 → 언어에서 한국어 또는 English를 고르면 그 언어로 앱을 다시 열어요 · 노트 내용은 바뀌지 않아요 · 처음에는 기기 언어를 따라가요 · 영어 사용 설명서는 설정 → '사용 설명서 (영어)'</dd>
+<dt>언어</dt><dd>설정 → 언어에서 한국어 또는 English를 고르면 그 언어로 앱을 다시 열어요 · 노트 내용은 바뀌지 않아요 · 처음에는 기기 언어를 따라가요 · 사용 설명서는 설정 → '사용 설명서'(지금 언어로 열려요)</dd>
+<dt>사용 설명서</dt><dd>설정 → '사용 설명서'를 누르면 모든 기능을 차례대로 정리한 설명서가 새 창으로 열려요 · 한국어 모드에서는 한국어, 영어 모드에서는 영어 설명서 · 설명서 위쪽 'English' 단추로 영어판도 볼 수 있어요</dd>
 <dt>설정</dt><dd>노트 목록 위 톱니바퀴나 ⋯ 메뉴의 '설정' → 사용자 이름과 로고(사진)를 넣으면 노트 목록 위와 화면 왼쪽 위에 보여요 · '최신 버전으로 업그레이드'로 새 버전을 받고, '주소 복사'·'공유하기'로 앱 주소를 다른 사람에게 보내요 · 이름·로고는 이 기기에 저장돼요</dd>
 <dt>폴더</dt><dd>☰ 노트 목록 위쪽의 폴더+ 단추로 폴더를 만들어요 · 폴더 줄의 ＋로 그 폴더 안에 새 노트 · 노트 옆 폴더→ 단추(컴퓨터는 끌어다 놓기)로 다른 폴더로 옮기기 · 폴더 ⋯에서 이름 바꾸기·지우기(노트는 지워지지 않고 밖으로 나와요)</dd>
 <dt>달력</dt><dd>⋯ 메뉴나 카메라 단추의 '달력 넣기' → 하루·한 주·한 달·한 해 중에서 골라요 · 오늘 날짜의 달력 페이지가 노트에 생기고, 그 위에 펜·형광펜으로 쓰고 그리고, 글상자로 타이핑하고, 사진·녹음을 붙여 기록해요 · 달력 오른쪽 위 ‹ › 를 누르면 이전·다음 달력으로 가요(없으면 옆에 새로 만들어요) · 한 달·한 주 달력의 날짜를 두 번 누르면 그날의 하루 달력, 한 해 달력의 달을 두 번 누르면 그 달 달력으로 가요 · 달력을 골라 '오늘', '일·주·월·년 달력'으로도 옮겨 다녀요 · 달력을 끌면 안에 쓴 것도 함께 움직이고, 지우면 함께 지워져요(되돌리기 가능) · 빨간 날은 일요일과 공휴일이에요 · 신정·삼일절·어린이날·현충일·광복절·개천절·한글날·성탄절에 더해 설날·추석 연휴와 부처님오신날(음력)도 해마다 계산해서 보여 주고, 주말이나 다른 공휴일과 겹치면 대체공휴일도 표시해요 · 선거일 같은 임시 공휴일은 나오지 않아요</dd>
@@ -2062,7 +2064,7 @@ function openSettings(){hidePops();drawer(false);let logo=brand.logo;const url=a
   modal({title:'설정',ok:'저장',html:`<div class="setg">
   <h4>사용자 이름</h4><input type="text" id="sName" maxlength="30" placeholder="이름 (예: 홍길동)" value="${esc(brand.name||'')}">
   <h4>로고</h4><div class="row"><img id="sLogo" alt="로고 미리 보기"><button class="tb" type="button" id="sLogoPick">사진 고르기</button><button class="tb" type="button" id="sLogoDel">지우기</button></div><div class="st">노트 목록 위와 화면 왼쪽 위에 보여요 · 정사각형으로 맞춰져요</div>
-  <h4>언어 · Language</h4><div class="row" translate="no"><button class="tb${LANG==='ko'?' on':''}" type="button" data-lang="ko" aria-pressed="${LANG==='ko'}">한국어</button><button class="tb${LANG==='en'?' on':''}" type="button" data-lang="en" aria-pressed="${LANG==='en'}">English</button></div><div class="st">언어를 바꾸면 앱을 다시 열어요</div><div class="row"><a class="tb" id="sMan" href="./manual-en.html" target="_blank" rel="noopener">${ico('help')}사용 설명서 (영어)</a></div>
+  <h4>언어 · Language</h4><div class="row" translate="no"><button class="tb${LANG==='ko'?' on':''}" type="button" data-lang="ko" aria-pressed="${LANG==='ko'}">한국어</button><button class="tb${LANG==='en'?' on':''}" type="button" data-lang="en" aria-pressed="${LANG==='en'}">English</button></div><div class="st">언어를 바꾸면 앱을 다시 열어요</div><div class="row"><a class="tb" id="sMan" href="./manual-${LANG}.html" target="_blank" rel="noopener">${ico('help')}사용 설명서</a></div>
   <h4>앱 버전</h4><div class="st" id="sVer">지금 버전 ${APPV}</div><div class="row"><button class="tb" type="button" id="sUpd">${ico('download')}최신 버전으로 업그레이드</button></div>
   <h4>앱 주소</h4><code id="sURL">${esc(url)}</code><div class="row"><button class="tb" type="button" id="sCopy">${ico('copy')}주소 복사</button><button class="tb" type="button" id="sShare">${ico('share')}공유하기</button></div>
   <h4>AI</h4><div class="row"><button class="tb" type="button" id="sAI">${ico('ai')}AI 설정 (API 키)</button></div></div>`}).then(ok=>{if(!ok)return;brand={name:nv.trim(),logo};IDB.kput('brand',brand).catch(()=>toast('설정을 저장하지 못했어요'));applyBrand();toast('설정을 저장했어요')});

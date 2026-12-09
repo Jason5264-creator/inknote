@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>노트마니아 사용 설명서</title>
+<meta name="description" content="노트마니아 사용 설명서: 필기·그림·마인드맵·달력을 하나의 끝없는 캔버스에서.">
+<link rel="icon" href="./icon-192.png">
+<style>
+:root{--bg:#f7f7f4;--paper:#fff;--ink:#1b1c1f;--mute:#61656d;--line:#e3e4e0;--acc:#2457d6;--soft:#eef2fb}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--paper:#1c1e22;--ink:#ecebe6;--mute:#a2a6ad;--line:#33363c;--acc:#7da2ff;--soft:#232834}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;align-items:center;gap:14px;padding-top:22px;padding-bottom:22px}
+header img{width:52px;height:52px;border-radius:12px}
+h1{font-size:26px;margin:0;line-height:1.25}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.open{background:var(--acc);color:#fff;text-decoration:none;padding:9px 16px;border-radius:10px;font-weight:600;font-size:14px;white-space:nowrap}
+.alt{color:var(--ink);background:var(--soft);text-decoration:none;padding:9px 14px;border-radius:10px;font-size:14px;white-space:nowrap}
+nav{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:24px 0}
+nav h2{font-size:14px;margin:0 0 6px;color:var(--mute)}
+nav ol{margin:0;padding-left:22px;columns:2;column-gap:28px}
+nav a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--acc)}
+section{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px 22px 14px;margin:0 0 18px}
+h2{font-size:21px;margin:18px 0 8px}
+h3{font-size:16px;margin:16px 0 4px}
+ul{padding-left:22px;margin:6px 0}
+li{margin:3px 0}
+kbd{font:12px/1 ui-monospace,Menlo,monospace;background:var(--soft);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:3px 6px}
+.tip{background:var(--soft);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0}
+td,th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:13px}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 40px}
+@media (max-width:600px){nav ol{columns:1}h1{font-size:21px}header .wrap{flex-wrap:wrap}.acts{margin-left:0}section{padding:4px 16px 12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<img src="./icon-192.png" alt="">
+<div><h1>노트마니아 사용 설명서</h1><p>필기·그림·마인드맵·달력을 하나의 끝없는 캔버스에서</p></div>
+<div class="acts"><a class="open" href="./">노트마니아 열기</a><a class="alt" href="./manual-en.html" lang="en">English</a></div>
+</div></header>
+<main class="wrap">
+<nav><h2>차례</h2><ol>
+<li><a href="#start">시작하기</a></li>
+<li><a href="#lang">언어와 설정</a></li>
+<li><a href="#notes">노트와 폴더</a></li>
+<li><a href="#canvas">캔버스 이동·확대</a></li>
+<li><a href="#tools">그리기·쓰기 도구</a></li>
+<li><a href="#text">글자·글꼴·캘리그라피</a></li>
+<li><a href="#shapes">도형·이모지·아이콘</a></li>
+<li><a href="#mind">마인드맵</a></li>
+<li><a href="#hand">손 가지</a></li>
+<li><a href="#cal">달력과 스케줄</a></li>
+<li><a href="#media">사진·영상·녹음</a></li>
+<li><a href="#present">발표</a></li>
+<li><a href="#voice">음성과 AI</a></li>
+<li><a href="#files">가져오기·내보내기·백업</a></li>
+<li><a href="#keys">키보드와 마우스</a></li>
+<li><a href="#faq">문제 해결</a></li>
+</ol></nav>
+
+<section id="start"><h2>1. 시작하기</h2>
+<p>노트마니아는 브라우저에서 바로 쓰고 인터넷 없이도 동작하는 노트 앱이에요. 가입할 필요 없이, 쓰는 내용은 이 기기에 자동으로 저장돼요.</p>
+<ul>
+<li><b>앱처럼 설치하기:</b> 브라우저 메뉴에서 <i>홈 화면에 추가</i>를 고르세요 (아이폰·아이패드: 공유 → 홈 화면에 추가 / 안드로이드·크롬: ⋮ → 앱 설치). 전체 화면으로 열리고 인터넷 없이도 써요.</li>
+<li>처음 열면 <b>예시 노트</b>가 보여요. 마음껏 고쳐 보고, 필요 없으면 지우세요.</li>
+<li>아래쪽 <b>도구 막대</b>에 도구가 있고, 위쪽 막대에는 노트 목록(☰), 되돌리기·다시 하기, 찾기, 음성, AI, 발표(▶), ⋯ 메뉴가 있어요.</li>
+<li>무언가를 고르면 도구 막대 위에 그 항목에 맞는 <b>기능 줄</b>이 나타나요.</li>
+</ul>
+<div class="tip">언제든 ⋯ 메뉴 → <b>도움말·단축키</b>에서 간단한 도움말을 볼 수 있어요.</div>
+</section>
+
+<section id="lang"><h2>2. 언어와 설정</h2>
+<p>노트 목록 위 톱니바퀴나 ⋯ 메뉴의 <b>설정</b>을 눌러요.</p>
+<ul>
+<li><b>언어:</b> <b>한국어</b> 또는 <b>English</b>를 고르면 앱이 그 언어로 다시 열려요. 노트 내용은 바뀌지 않아요. 처음 쓸 때는 기기 언어를 따라가고, 이미 노트가 있으면 한국어를 그대로 써요.</li>
+<li><b>사용자 이름·로고:</b> 노트 목록 위와 화면 왼쪽 위에 보여요. 로고는 정사각형으로 맞춰지고, 둘 다 이 기기에만 저장돼요.</li>
+<li><b>앱 버전:</b> 지금 버전과 새 버전이 있는지 보여 줘요. <i>최신 버전으로 업그레이드</i>를 누르면 새 버전을 받아 다시 열어요.</li>
+<li><b>앱 주소:</b> <i>주소 복사</i>나 <i>공유하기</i>로 다른 사람에게 노트마니아를 보내요.</li>
+<li><b>사용 설명서:</b> 지금 언어의 사용 설명서(이 페이지)를 열어요.</li>
+<li><b>AI 설정:</b> 내 Anthropic API 키를 넣으면 AI 기능이 켜져요 (<a href="#voice">음성과 AI</a> 참고).</li>
+</ul>
+</section>
+
+<section id="notes"><h2>3. 노트와 폴더</h2>
+<ul>
+<li><b>☰</b>를 누르면 노트 목록이 열려요. <b>새 노트</b>는 오늘 날짜 이름으로 만들어지고, 위쪽 제목을 눌러 이름을 바꿔요.</li>
+<li><b>폴더:</b> 폴더+ 단추로 폴더를 만들어요. 폴더 줄의 ＋로 그 폴더 안에 새 노트를 만들고, 노트 옆 폴더→ 단추(컴퓨터는 끌어다 놓기)로 다른 폴더로 옮겨요.</li>
+<li>폴더의 ⋯에서 이름을 바꾸거나 지워요. 폴더를 지워도 노트는 지워지지 않고 폴더 밖으로 나와요.</li>
+<li>노트마다 배경을 따로 정해요: ⋯ → <b>배경 바꾸기</b> (14가지 색, 모눈·줄노트·오선지 등 10가지 무늬).</li>
+</ul>
+</section>
+
+<section id="canvas"><h2>4. 캔버스 이동·확대</h2>
+<ul>
+<li><b>터치:</b> 두 손가락으로 끌면 이동, 벌리거나 오므리면 확대·축소.</li>
+<li><b>마우스:</b> 휠은 확대·축소, <kbd>Ctrl</kbd>+휠은 위아래 이동, <kbd>Shift</kbd>+휠은 옆으로 이동, <kbd>Space</kbd>+끌기는 이동. 이동 도구(<kbd>H</kbd>)로 한 손가락이나 마우스로도 움직여요.</li>
+<li><b>백만 배</b>까지 확대·축소돼요. 깊이 들어가 자세히 쓰고 프레임을 만들면 발표 때 그곳까지 날아 들어가요.</li>
+<li><b>펜만</b>(왼쪽 아래): 켜면 손가락은 이동만 하고 애플펜슬·S펜으로만 써져서 손바닥 자국이 남지 않아요.</li>
+<li>폰의 <b>뒤로 가기</b>는 열린 창·메뉴·편집을 하나씩 닫아요. 아무것도 열려 있지 않을 때 두 번 누르면 앱이 닫혀요.</li>
+</ul>
+</section>
+
+<section id="tools"><h2>5. 그리기·쓰기 도구</h2>
+<table>
+<tr><th>도구</th><th>키</th><th>하는 일</th></tr>
+<tr><td>선택</td><td><kbd>V</kbd></td><td>탭해서 고르고 끌어 옮기기, 두 번 탭하면 글 편집. 마우스로 빈 곳을 끌거나 <i>여러 개 고르기</i>로 여러 개를 골라요.</td></tr>
+<tr><td>이동</td><td><kbd>H</kbd></td><td>캔버스 움직이기</td></tr>
+<tr><td>펜</td><td><kbd>P</kbd></td><td>한 번 더 누르면 펜 종류·굵기(1~40)·색: 볼펜, 만년필, 붓, 연필, 마커, 크레용, 에어브러시, 점선, 네온, 무지개, 패턴 펜</td></tr>
+<tr><td>형광펜</td><td><kbd>Y</kbd></td><td>글씨 뒤에 깔리는 반투명 펜</td></tr>
+<tr><td>지우개</td><td><kbd>E</kbd></td><td>획과 항목 지우기</td></tr>
+<tr><td>글상자</td><td><kbd>T</kbd></td><td>빈 곳을 눌러 타이핑</td></tr>
+<tr><td>캘리그라피</td><td><kbd>K</kbd></td><td>붓글씨 글상자와 특수 꾸미기</td></tr>
+<tr><td>마인드맵</td><td><kbd>M</kbd></td><td>중심 주제와 가지</td></tr>
+<tr><td>손 가지</td><td><kbd>B</kbd></td><td>손으로 그리는, 굵다가 가늘어지는 가지</td></tr>
+<tr><td>도형</td><td><kbd>R</kbd> / <kbd>O</kbd></td><td>14가지 모양과 채우기, 한 번 더 누르면 모양 고르기·인터넷에서 찾기</td></tr>
+<tr><td>프레임</td><td><kbd>F</kbd></td><td>발표 장면</td></tr>
+<tr><td>레이저</td><td><kbd>L</kbd></td><td>사라지는 레이저 포인터</td></tr>
+</table>
+<h3>고르고 고치기</h3>
+<ul>
+<li>고른 항목은 복제, 삭제, 맨 앞·맨 뒤, 묶기, 복사·잘라내기·붙여넣기(<kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>X</kbd>/<kbd>V</kbd>)를 할 수 있어요.</li>
+<li>여러 개를 <b>묶기</b>하면 하나처럼 움직이고, <b>묶음 풀기</b>로 풀어요.</li>
+<li>위쪽 화살표나 <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>로 되돌리기·다시 하기.</li>
+<li><b>그린 도형 인식:</b> 펜으로 그린 것을 고르고 <i>도형으로 바꾸기</i> → 원·네모·세모·마름모는 진짜 도형으로, 다른 모양은 그 모양 그대로 글자를 쓸 수 있는 도형이 돼요. 펜 옵션에서 <i>도형 인식</i>을 켜면 그리자마자 바뀌어요.</li>
+</ul>
+</section>
+
+<section id="text"><h2>6. 글자·글꼴·캘리그라피</h2>
+<ul>
+<li>글상자 도구를 한 번 더 누르면 새 글상자의 글꼴·크기를 골라요. 이미 쓴 글상자는 고른 뒤 <b>글꼴·꾸미기</b>에서 글자 색·크기·굵기(가늘게~아주 굵게)·기울임·정렬·글꼴을 바꿔요.</li>
+<li><b>글꼴·회전</b>으로 글상자를 돌리거나 기울여요.</li>
+<li><b>캘리그라피</b>(<kbd>K</kbd>): 붓글씨 11가지 글꼴, 두 색 그라데이션(번짐·위치·방향 조절), 흰·검은 테두리, 그림자, 휘기, 자간, 들쭉날쭉, 굵기를 미리 보기를 보며 골라요. 모서리 점으로 크기를, 네 변 가운데 막대로 가로·세로로만 늘이고 줄여요.</li>
+</ul>
+</section>
+
+<section id="shapes"><h2>7. 도형·이모지·아이콘</h2>
+<ul>
+<li>도형 도구에 14가지 모양과 채우기가 있어요. 도형 안에 글을 쓰고, 도형에서 마인드맵이나 손 가지를 뻗을 수 있어요.</li>
+<li><b>내 도형:</b> 펜으로 그린 것을 고르고 <i>내 도형에 넣기</i>, 또는 도형 고르기 창에서 SVG·PNG 파일을 가져와요.</li>
+<li><b>인터넷에서 찾기:</b> 도형 도구를 한 번 더 눌러 <i>인터넷에서 찾기</i> → <b>이모지</b>(컬러, 그림 도장으로 붙어요)나 <b>아이콘</b>(선 도형, 색·채우기·글자를 바꿀 수 있어요)을 골라요. 웃음·하트·별 같은 단추를 누르거나 낱말을 넣어요. 한글 낱말은 영어로 바꿔 찾고, 모르는 낱말은 영어로 넣어 보세요(cat, rocket). 고른 것은 내 도형에 저장돼 인터넷 없이도 다시 써요. 그림 출처: Iconify의 무료 모음.</li>
+</ul>
+</section>
+
+<section id="mind"><h2>8. 마인드맵</h2>
+<h3>지도 만들기</h3>
+<ul>
+<li>마인드맵 도구(<kbd>M</kbd>)로 빈 곳을 탭하면 <b>중심 주제</b>, 상자를 탭하면 하위 가지가 생겨요.</li>
+<li>쓰는 중에 <kbd>Tab</kbd>은 하위 가지, <kbd>Enter</kbd>는 형제 가지.</li>
+<li>상자를 고르면 <b>가지</b>, <b>형제</b>, <b>편집</b>, <b>상자 꾸미기</b>, <b>붙이기·링크</b>, <b>접기</b>가 나와요.</li>
+</ul>
+<h3>템플릿과 배치</h3>
+<ul>
+<li>＋ 메뉴나 ⋯ 메뉴 → <b>마인드맵 템플릿</b>: 방사형, 양쪽형, 논리형, 물고기형(원인과 결과), 가계도형(위에서 아래로). 고치기 쉬운 예시 지도가 놓여요.</li>
+<li>이미 만든 지도는 중심 주제를 고르고 <b>배치·템플릿</b>으로 모양을 바꿔요. <i>자유 배치</i>는 내가 놓은 자리를 그대로 둬요. 배치를 고른 지도는 가지를 더하거나 지우면 저절로 정리돼요.</li>
+</ul>
+<h3>꾸미기</h3>
+<ul>
+<li><b>상자 꾸미기:</b> 글자, 글꼴·크기·굵기, 글자 색과 상자 배경색, 테두리·가지 색, 상자 모양(둥근 네모·네모·알약·타원·밑줄·글자만), 채우기. 중심 주제에서 바꾸면 지도 전체가, 가지에서 바꾸면 그 아래 상자들도 함께 바뀌어요.</li>
+<li><b>가지 선:</b> 선을 누르면 골라져요. 가운데 흰 점을 끌면 휘고, 끝의 파란 점을 끌면 늘어나요(<i>곧게 되돌리기</i>로 펴요). 선을 두 번 누르거나 <i>가지 글자 쓰기</i>로 쓰면 글자가 선을 따라 휘고, <i>가지 손글씨</i>로 손글씨도 선을 따라 붙여요.</li>
+<li><b>가지 꾸미기:</b> 범위(<i>이 선만</i> / <i>이 가지 아래 모두</i> / <i>지도 전체</i>)를 고르고 선 모양(자동·곡선·직선·꺾은선·붓·점선)과 굵기를 바꿔요.</li>
+</ul>
+<h3>붙이기·링크</h3>
+<ul>
+<li>글상자·사진·영상·녹음은 새 가지 끝에 보이게 붙고, 붙인 뒤에도 그대로 고칠 수 있어요.</li>
+<li>웹 주소·파일·문서·녹음은 상자 모서리에 고리 표시로 달려요. 고리를 탭하면 열리고, 마우스를 올리거나 꾹 누르면 미리 보여요.</li>
+</ul>
+<h3>큰 지도: 서브 맵·접기·연결</h3>
+<ul>
+<li>하위 가지가 있는 가지를 고르고 <b>서브 맵으로</b> → 그 가지와 아래 가지들이 새 노트로 옮겨져 중심 주제가 돼요. <i>↗ 서브 맵</i>과 <i>↖ 상위 맵</i> 표시로 오가고, <i>상위 맵에 합치기</i>로 다시 합쳐요. 가지가 40개를 넘으면 나눠 보라고 알려 줘요.</li>
+<li><b>접기</b>로 하위 가지를 숨기고, +숫자를 탭하면 펼쳐져요.</li>
+<li>도형·상자·글상자·사진·영상을 다른 상자 가까이 끌어가 테두리가 빛날 때 놓으면 가지로 연결돼요. <i>연결 끊기</i>로 끊어요.</li>
+</ul>
+</section>
+
+<section id="hand"><h2>9. 손 가지</h2>
+<ul>
+<li>가지 도구(<kbd>B</kbd>)로 중심 주제나 다른 가지 끝에서 바깥으로 그으면 굵다가 가늘어지는 가지가 생겨요. 그 위에 글자를 쓰거나, 비워 두고 펜으로 써요.</li>
+<li>고르면 <b>끝의 파란 점</b>으로 늘이고 줄이고 옮기고(딸린 가지도 따라와요), <b>중간 점</b>으로 휘고, <b>＋</b>를 끌면 점이 늘어나고, 중간 점을 두 번 탭하면 빠져요.</li>
+<li><b>가지 꾸미기:</b> 색, 시작·끝 굵기, 글자 모양, 모양 다듬기.</li>
+<li>마인드맵 상자처럼 가지 손글씨, 붙이기·링크, 서브 맵으로, 접기도 돼요.</li>
+</ul>
+</section>
+
+<section id="cal"><h2>10. 달력과 스케줄</h2>
+<ul>
+<li>⋯ 메뉴나 카메라 단추 → <b>달력 넣기</b> → <i>하루</i>, <i>한 주</i>, <i>한 달</i>, <i>한 해</i>. 오늘 날짜의 달력 페이지가 노트에 놓여요.</li>
+<li>그 위에 펜·형광펜으로 쓰고 그리고, 글상자로 타이핑하고, 사진·녹음을 붙여요. 달력을 끌면 안에 쓴 것도 함께 움직여요.</li>
+<li>오른쪽 위 ‹ › 로 이전·다음 달력으로 가요(없으면 새로 만들어요). 날짜를 두 번 누르면 그날의 하루 달력, 한 해 달력의 달을 두 번 누르면 그 달 달력으로 가요. 달력을 골라 <i>오늘</i>, <i>일·주·월·년 달력</i>으로도 옮겨 다녀요.</li>
+<li>빨간 날은 일요일과 공휴일이에요. 설날·추석·부처님오신날(음력)과 대체공휴일까지 해마다 계산해요. 선거일 같은 임시 공휴일은 나오지 않아요.</li>
+</ul>
+<h3>스케줄</h3>
+<ul>
+<li>노트에 달력이 있으면 왼쪽 위에 스케줄 줄이 생겨요. <b>＋</b>를 눌러 이름과 색을 정해 스케줄을 만들어요 (예: 수술 스케줄, 나의 일상).</li>
+<li>스케줄을 고르면 그 스케줄 기록만 보이고, 달력 위에 새로 쓰는 것은 그 스케줄 색으로 저장돼요. <b>통합</b>은 모두 함께 보여요.</li>
+<li>이미 쓴 기록은 기능 줄의 <i>스케줄</i>로 넣거나 빼요. <i>편집</i>에서 이름·색을 바꾸거나 지워요(기록은 남아요).</li>
+<li>스케줄을 고른 채 인쇄·저장하면 그 스케줄만 나와요.</li>
+</ul>
+</section>
+
+<section id="media"><h2>11. 사진·영상·녹음</h2>
+<ul>
+<li>카메라 단추로 사진·영상을 찍거나 고르고, 녹음하고, 파일을 가져와요.</li>
+<li>사진을 고르면 변으로 늘이고, 모서리로 크기를 바꾸고, 둥근 손잡이로 돌려요(0°·90°·180° 근처에서 딱 맞춰져요).</li>
+<li><b>사진 편집:</b> 회전, 자르기, 밝기, 필터. <b>글자</b>는 사진 위에 옮길 수 있는 글자(색·그림자·테두리·상자·글꼴·크기·기울기)를, <b>캡션</b>은 흰·검은·반투명 띠에 설명을 붙여요. 나중에 다시 열어도 모두 고칠 수 있어요.</li>
+<li>녹음과 영상은 캔버스에서 바로 재생돼요.</li>
+</ul>
+</section>
+
+<section id="present"><h2>12. 발표</h2>
+<ul>
+<li>보여 줄 장면을 <b>프레임</b>(<kbd>F</kbd>)으로 감싸고 <b>▶</b>를 눌러요. 깊이 확대한 곳까지 프레임에서 프레임으로 날아가요.</li>
+<li>순서는 프레임을 골라 <i>앞으로</i> / <i>뒤로</i>로 바꿔요.</li>
+<li>발표 중 레이저 단추로 가리켜요.</li>
+<li>인쇄와 PDF 저장은 프레임마다 한 쪽씩 담아요.</li>
+</ul>
+</section>
+
+<section id="voice"><h2>13. 음성과 AI</h2>
+<ul>
+<li><b>받아쓰기:</b> 마이크를 누르고 말하면 고른 글상자에 이어 써요. <b>읽어주기</b>는 노트를 소리 내어 읽어요.</li>
+<li><b>AI</b>(선택): ⋯ → <i>AI 설정</i>에 console.anthropic.com에서 만든 Anthropic API 키를 붙여 넣어요. 키는 이 브라우저에만 저장되고 Anthropic으로만 보내져요. 여러 사람이 쓰는 기기에는 넣지 마세요.</li>
+<li>말하거나 쓴 내용을 마인드맵으로 만들기, 요약, 노트에 대한 질문, 가지 확장, 손글씨 인식을 할 수 있어요.</li>
+</ul>
+</section>
+
+<section id="files"><h2>14. 가져오기·내보내기·백업</h2>
+<ul>
+<li><b>가져오기:</b> 이미지, PDF(쪽마다 필기 가능, 글자가 있는 PDF는 찾기도 돼요), 텍스트·마크다운 개요, 노트마니아 백업. 붙여넣기와 끌어놓기도 돼요.</li>
+<li><b>찾기</b>(돋보기 또는 <kbd>Ctrl</kbd>+<kbd>F</kbd>): 노트 글과 PDF 안의 단어를 찾아 그 자리로 가요. <kbd>Enter</kbd> 다음, <kbd>Shift</kbd>+<kbd>Enter</kbd> 이전.</li>
+<li><b>내보내기:</b> 이미지(PNG), PDF, 텍스트(.md), 노트 파일(.json). <i>(위치 선택)</i>이 붙은 항목은 저장할 폴더와 이름을 골라요. 안드로이드는 구글 드라이브 폴더도 고를 수 있어요.</li>
+<li><b>모든 노트 백업</b>을 가끔 해 두세요. 노트는 이 브라우저에 저장되므로 사이트 데이터를 지우면 함께 지워져요. 다른 기기에서는 <i>가져오기</i>로 되살려요.</li>
+<li>.json 노트 파일은 컴퓨터에서 더블클릭하거나, 안드로이드에서 <i>보내기 → 노트마니아</i>로 열어요.</li>
+</ul>
+</section>
+
+<section id="keys"><h2>15. 키보드와 마우스</h2>
+<table>
+<tr><th>키</th><th>동작</th></tr>
+<tr><td><kbd>V</kbd> <kbd>H</kbd> <kbd>P</kbd> <kbd>Y</kbd> <kbd>E</kbd> <kbd>T</kbd></td><td>선택, 이동, 펜, 형광펜, 지우개, 글상자</td></tr>
+<tr><td><kbd>M</kbd> <kbd>B</kbd> <kbd>K</kbd> <kbd>R</kbd> <kbd>O</kbd> <kbd>F</kbd> <kbd>L</kbd></td><td>마인드맵, 손 가지, 캘리그라피, 사각형, 원, 프레임, 레이저</td></tr>
+<tr><td><kbd>Tab</kbd> / <kbd>Enter</kbd></td><td>마인드맵 상자를 쓰는 중 하위 / 형제 가지</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>되돌리기 / 다시 하기</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd></td><td>복사, 잘라내기, 붙여넣기 (사진·파일도)</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>찾기</td></tr>
+<tr><td>휠 · <kbd>Ctrl</kbd>+휠 · <kbd>Shift</kbd>+휠</td><td>확대·축소 · 위아래 이동 · 옆으로 이동</td></tr>
+<tr><td>오른쪽 클릭</td><td>마우스 아래 항목의 기능 메뉴</td></tr>
+</table>
+</section>
+
+<section id="faq"><h2>16. 문제 해결</h2>
+<h3>다른 기기에서 노트가 안 보여요</h3>
+<p>노트는 브라우저·기기마다 따로 저장돼요. 예전 기기에서 <i>모든 노트 백업</i>을 하고 새 기기에서 <i>가져오기</i>를 하세요.</p>
+<h3>앱이 예전 버전 같아요</h3>
+<p>설정 → <i>최신 버전으로 업그레이드</i>. 노트는 그대로 두고 새 파일만 받아요.</p>
+<h3>음성 입력이 시작되지 않아요</h3>
+<p>브라우저 설정에서 이 사이트의 마이크를 허용하세요. 일부 앱 안 브라우저는 음성 입력을 지원하지 않으니 크롬이나 사파리에서 여세요.</p>
+<h3>AI가 키가 올바르지 않대요</h3>
+<p>console.anthropic.com에서 키를 새로 만들어 AI 설정에 다시 붙여 넣으세요.</p>
+<h3>영어로 쓰고 싶어요</h3>
+<p>설정 → 언어 → <b>English</b>. 영어 사용 설명서는 <a href="./manual-en.html">여기</a>에 있어요.</p>
+</section>
+</main>
+<footer>노트마니아 · <a href="./" style="color:inherit">앱 열기</a></footer>
+</body>
+</html>
