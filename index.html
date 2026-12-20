@@ -492,8 +492,12 @@ function paintBase(c){const bgv=nbg();drawBG(c,pres&&bgv.p==='dots'?{c:bgv.c,p:'
 /* live ink: while a pen stroke is being drawn, everything else is painted once into a cached bitmap and only the new stroke is redrawn each frame */
 let liveC=null,liveK='';
 function liveBg(lv){const k=[cam.x,cam.y,cam.z,cv.width,cv.height,dark,uiDark,note.items.length,sel.size,!!pres].join('|');if(liveC&&liveK===k)return liveC;if(!liveC)liveC=document.createElement('canvas');if(liveC.width!==cv.width||liveC.height!==cv.height){liveC.width=cv.width;liveC.height=cv.height}const c=liveC.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,liveC.width,liveC.height);const i=note.items.indexOf(lv);if(i>=0)note.items.splice(i,1);try{paintBase(c)}finally{if(i>=0)note.items.splice(i,0,lv)}liveK=k;return liveC}
+function liveRect(lv){const b=bb(lv),t=act.tail,z=cam.z*DPR,m=lv.w*(BP[lv.b]||1)*1.7+(lv.b==='neon'||lv.hp==='soft'?70:6)/z;let x0=b.x,y0=b.y,x1=b.x+b.w,y1=b.y+b.h;if(t){x0=Math.min(x0,t[0]);y0=Math.min(y0,t[1]);x1=Math.max(x1,t[0]);y1=Math.max(y1,t[1])}return{x:(x0-m-cam.x)*z,y:(y0-m-cam.y)*z,r:(x1+m-cam.x)*z,b:(y1+m-cam.y)*z}}
 function liveInk(lv){const P=lv.pts,n0=P.length,p=P[n0-1];if(act.tail)P.push(act.tail[0],act.tail[1],p);DX=cam.x;DY=cam.y;CSC=cam.z*DPR;g.setTransform(CSC,0,0,CSC,0,0);try{dStroke(g,lv,false)}finally{P.length=n0}}
-function frame(){need=false;g.setTransform(1,0,0,1,0,0);if(!note){g.fillStyle=uiDark?'#16171a':'#ffffff';g.fillRect(0,0,cv.width,cv.height);return}const lv=act&&act.kind==='draw'&&act.it&&note.items.includes(act.it)?act.it:null;if(lv&&!anyPlaying()&&!laser.length){g.drawImage(liveBg(lv),0,0);drawFind();liveInk(lv);return}liveK='';paintBase(g);drawFind();drawLaser();if(tool==='eraser'&&erPos&&!pres){g.setTransform(1,0,0,1,0,0);g.beginPath();g.arc(erPos.x*DPR,erPos.y*DPR,Math.max(2,eraW/2)*DPR,0,7);g.lineWidth=1.5*DPR;g.strokeStyle=dark?'rgba(255,255,255,.7)':'rgba(0,0,0,.55)';g.stroke();g.setLineDash([3*DPR,3*DPR]);g.strokeStyle=dark?'rgba(0,0,0,.6)':'rgba(255,255,255,.8)';g.stroke();g.setLineDash([])}fbarUpd();if(editing)placeEd();$('#hint').hidden=note.items.length>0||!!editing;if(laser.length||anyPlaying())req()}
+function frame(){need=false;g.setTransform(1,0,0,1,0,0);if(!note){g.fillStyle=uiDark?'#16171a':'#ffffff';g.fillRect(0,0,cv.width,cv.height);return}const lv=act&&act.kind==='draw'&&act.it&&note.items.includes(act.it)?act.it:null;if(lv&&!anyPlaying()&&!laser.length){const fresh=liveK==='',C=liveBg(lv),r=liveRect(lv);let u=r;if(!fresh&&act.lr){const o=act.lr;u={x:Math.min(o.x,r.x),y:Math.min(o.y,r.y),r:Math.max(o.r,r.r),b:Math.max(o.b,r.b)}}act.lr=r;
+    if(fresh||act.fullOnce!==liveK){act.fullOnce=liveK;g.drawImage(C,0,0);drawFind();liveInk(lv);return}
+    const x=Math.max(0,Math.floor(u.x)),y=Math.max(0,Math.floor(u.y)),w=Math.min(cv.width,Math.ceil(u.r))-x,h=Math.min(cv.height,Math.ceil(u.b))-y;if(w<=0||h<=0)return;
+    g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(C,x,y,w,h,x,y,w,h);drawFind();liveInk(lv);g.restore();return}liveK='';paintBase(g);drawFind();drawLaser();if(tool==='eraser'&&erPos&&!pres){g.setTransform(1,0,0,1,0,0);g.beginPath();g.arc(erPos.x*DPR,erPos.y*DPR,Math.max(2,eraW/2)*DPR,0,7);g.lineWidth=1.5*DPR;g.strokeStyle=dark?'rgba(255,255,255,.7)':'rgba(0,0,0,.55)';g.stroke();g.setLineDash([3*DPR,3*DPR]);g.strokeStyle=dark?'rgba(0,0,0,.6)':'rgba(255,255,255,.8)';g.stroke();g.setLineDash([])}fbarUpd();if(editing)placeEd();$('#hint').hidden=note.items.length>0||!!editing;if(laser.length||anyPlaying())req()}
 function grid(){let s=24;while(s*cam.z<14)s*=2;while(s*cam.z>56)s/=2;const z=cam.z*DPR,r=Math.max(1,1.2*DPR);g.fillStyle=dark?'#33363c':'#d3d7de';const i0=Math.floor(cam.x/s),j0=Math.floor(cam.y/s),ni=Math.ceil(W/cam.z/s)+1,nj=Math.ceil(H/cam.z/s)+1;for(let i=0;i<=ni;i++){const sx=((i0+i)*s-cam.x)*z-r/2;for(let j=0;j<=nj;j++)g.fillRect(sx,((j0+j)*s-cam.y)*z-r/2,r,r)}}
 function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function scene(c,cx,cy,sc,vw,vh,o={}){
@@ -516,7 +520,8 @@ function scene(c,cx,cy,sc,vw,vh,o={}){
 }
 function dBall(c,it,pr){const p=it.pts,n=p.length/3,ox=DX,oy=DY;c.strokeStyle=c.fillStyle=colr(it.color,pr);c.lineCap='round';c.lineJoin='round';if(it.hl){c.globalAlpha=it.ha!=null?Math.min(.95,it.ha+(dark&&!pr?.04:0)):dark&&!pr?.42:.38;if(it.hp){dHl(c,it,pr,ox,oy);c.globalAlpha=1;return}}
   if(n===1){c.beginPath();c.arc(p[0]-ox,p[1]-oy,it.w*(it.hl?1:(.35+p[2]*1.3))/2,0,7);c.fill()}
-  else if(it.pr&&!it.hl){let px=p[0]-ox,py=p[1]-oy;for(let k=1;k<n;k++){const last=k===n-1,ex=(last?p[k*3]:(p[k*3]+p[k*3+3])/2)-ox,ey=(last?p[k*3+1]:(p[k*3+1]+p[k*3+4])/2)-oy;c.lineWidth=it.w*(.35+p[k*3+2]*1.3);c.beginPath();c.moveTo(px,py);if(last)c.lineTo(ex,ey);else c.quadraticCurveTo(p[k*3]-ox,p[k*3+1]-oy,ex,ey);c.stroke();px=ex;py=ey}}
+  else if(it.pr&&!it.hl){const K=p.length+'|'+it.w+'|'+p[0]+'|'+p[1]+'|'+p[p.length-3]+'|'+p[p.length-2]+'|'+p[(n>>1)*3];let B=it._pb;if(!(B instanceof Map)||it._pbk!==K){B=new Map();let px=p[0],py=p[1];for(let k=1;k<n;k++){const last=k===n-1,ex=last?p[k*3]:(p[k*3]+p[k*3+3])/2,ey=last?p[k*3+1]:(p[k*3+1]+p[k*3+4])/2,q=Math.round((.35+p[k*3+2]*1.3)*16);let P2=B.get(q);if(!P2){P2=new Path2D();B.set(q,P2)}P2.moveTo(px,py);if(last)P2.lineTo(ex,ey);else P2.quadraticCurveTo(p[k*3],p[k*3+1],ex,ey);px=ex;py=ey}it._pb=B;it._pbk=K}
+    c.save();c.translate(-ox,-oy);for(const[q,P2]of B){c.lineWidth=it.w*q/16;c.stroke(P2)}c.restore()}
   else{c.lineWidth=it.w;c.beginPath();c.moveTo(p[0]-ox,p[1]-oy);for(let i=3;i<p.length-3;i+=3)c.quadraticCurveTo(p[i]-ox,p[i+1]-oy,(p[i]+p[i+3])/2-ox,(p[i+1]+p[i+4])/2-oy);c.lineTo(p[p.length-3]-ox,p[p.length-2]-oy);c.stroke()}
   c.globalAlpha=1}
 function dText(c,it,pr){lay(it);const S=SC(it);c.save();if(txTf(it)){const w=TW(it),h=it.h,m=txM(it);c.translate(X(it.x+w/2),Y(it.y+h/2));c.transform(m.a,m.c,m.b,m.d,0,0);c.translate(-w/2,-h/2)}else c.translate(X(it.x),Y(it.y));c.scale(S*SX(it),S*SY(it));if(it.tb)dTBox(c,it,pr);c.font=it._font;c.fillStyle=it.tb&&it.tb.f==='solid'&&(it.color||'ink')==='ink'&&!(tbU(it)||{}).img?onC(colr(it.tb.fc||it.tb.c||'blue',pr)):colr(it.color,pr);c.textBaseline='alphabetic';if(it.cal){dCal(c,it,pr);c.restore();return}const lh=it._fs*1.45,ax=it.al==='c'?it.w/2:it.al==='r'?it.w:0;c.textAlign=it.al==='c'?'center':it.al==='r'?'right':'left';if(it.fw===900){c.strokeStyle=c.fillStyle;c.lineWidth=it._fs*.05;c.lineJoin='round';(it._pvf&&it._lsv?it._lsv:it._ls).forEach((l,i)=>c.strokeText(l,ax,it._fs*1.08+i*lh))}const LS=it._pvf&&it._lsv?it._lsv:it._ls;LS.forEach((l,i)=>c.fillText(l,ax,it._fs*1.08+i*lh));if(it._pvf){const f2=Math.round(it._fs*.82);c.font=`600 ${f2}px system-ui,sans-serif`;c.textAlign='left';c.fillStyle=colr('blue',pr);c.globalAlpha=.85;c.fillText(tr('▾ 눌러서 펼치기')+` · ${it._ls.length}${tr('줄')}`,0,it._fs*1.08+LS.length*lh);c.globalAlpha=1}else if(pvCan(it)&&pvOpen.has(it.id)){const f2=Math.round(it._fs*.78);c.font=`600 ${f2}px system-ui,sans-serif`;c.textAlign='right';c.fillStyle=colr('blue',pr);c.globalAlpha=.7;c.fillText(tr('▴ 접기'),it.w,-f2*.35);c.globalAlpha=1}c.restore()}
@@ -640,7 +645,7 @@ const IDB=(()=>{let dp=null;const open=()=>dp||(dp=new Promise((res,rej)=>{try{c
   return{all:()=>tx('notes','readonly',s=>s.getAll()),put:n=>tx('notes','readwrite',s=>s.put(n)),del:id=>tx('notes','readwrite',s=>s.delete(id)),mget:k=>tx('media','readonly',s=>s.get(k)),mput:(k,v)=>tx('media','readwrite',s=>s.put(v,k)),kget:k=>tx('kv','readonly',s=>s.get(k)),kput:(k,v)=>tx('kv','readwrite',s=>s.put(v,k))}})();
 const plain=n=>({id:n.id,title:n.title,updated:n.updated,f:n.f||undefined,cam:n.cam,bg:n.bg,pg:n.pg||undefined,items:JSON.parse(JSON.stringify(n.items,rep))});
 let tLocal=0,tCloud=0,localOK=true;
-function saveLocal(){clearTimeout(tLocal);const n=note;tLocal=setTimeout(()=>{IDB.put(plain(n)).then(()=>{localOK=true}).catch(()=>{localOK=false;status()})},400)}
+function saveLocal(){clearTimeout(tLocal);const n=note;tLocal=setTimeout(function go(){if(act&&n===note){tLocal=setTimeout(go,400);return}IDB.put(plain(n)).then(()=>{localOK=true}).catch(()=>{localOK=false;status()})},400)}
 function dirty(){if(!note)return;note.updated=Date.now();delete note.sample;saveLocal();clearTimeout(tCloud);const n=note;if(cdb&&cuid){status('busy');tCloud=setTimeout(()=>cloud(()=>pushNote(n)),2000)}}
 const ucol=()=>cdb.collection('data/users/'+cuid);
 function cloud(f){cq=cq.then(f).then(()=>status()).catch(e=>{console.warn(e);status('err',e&&e.code)});return cq}
@@ -673,7 +678,8 @@ async function cloudInit(){
 /* ---------- history ---------- */
 function HS(){let h=hist.get(note.id);if(!h){h={u:[],r:[]};hist.set(note.id,h)}return h}
 function updUR(){const h=note?HS():{u:[],r:[]};$('#bUndo').disabled=!h.u.length;$('#bRedo').disabled=!h.r.length}
-function commit(){schTagNew();pgGrow();stAuto();if(pre!==null){const now=ser();if(now!==pre){const h=HS();h.u.push(pre);if(h.u.length>80)h.u.shift();h.r=[];dirty()}}pre=null;updUR();updCtx();updSch();req()}
+let serC=null,inkAdd=null;
+function commit(){schTagNew();pgGrow();stAuto();const ia=inkAdd;inkAdd=null;if(pre!==null){const L=note.items;let now;if(ia&&L[L.length-1]===ia&&serC&&serC.s===pre&&serC.a===L&&serC.n===L.length-1){const js=JSON.stringify(ia,rep);now=pre.length>2?pre.slice(0,-1)+','+js+']':'['+js+']'}else now=ser();serC={a:L,n:L.length,s:now};if(now!==pre){const h=HS();h.u.push(pre);if(h.u.length>80)h.u.shift();h.r=[];dirty()}}pre=null;updUR();updCtx();updSch();req()}
 function restore(s){note.items=JSON.parse(s);schReset();for(const id of[...sel])if(!byId(id))sel.delete(id);dirty();updUR();updCtx();req()}
 function undo(){if(editing)commitEdit();const h=HS();if(!h.u.length)return;h.r.push(ser());restore(h.u.pop())}
 function redo(){if(editing)commitEdit();const h=HS();if(!h.r.length)return;h.u.push(ser());restore(h.r.pop())}
@@ -711,6 +717,9 @@ const maxOrd=()=>note.items.reduce((m,i)=>i.type==='frame'?Math.max(m,i.ord||0):
 const ptrs=new Map();let lastTap={t:0,id:null},lastPtr='mouse',lpT=null,lpS=null,lpG=false;
 function cancelAct(){if(act&&pre!==null&&act.kind!=='pan'){note.items=JSON.parse(pre);for(const id of[...sel])if(!byId(id))sel.delete(id)}act=null;pre=null}
 cv.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='pen')lastPenT=performance.now();
+  else if(e.pointerType==='touch'&&!pres&&(performance.now()-lastPenT<500||(act&&act.kind==='draw'&&act.pen))){lastPenT=performance.now();return}
+  if(e.pointerType==='pen'&&ptrs.size&&[...ptrs.keys()].every(id=>id!==e.pointerId)){if(act&&act.kind==='draw'&&!act.pen)cancelAct();else if(act&&act.kind==='pan')act=null;pinch=null;ptrs.clear()}
   lastPtr=e.pointerType;if(e.button===2&&!pres){ptrs.delete(e.pointerId);return}
   if(pgAddR&&!pres&&!ptrs.size&&e.clientX>=pgAddR.x&&e.clientX<=pgAddR.x+pgAddR.w&&e.clientY>=pgAddR.y&&e.clientY<=pgAddR.y+pgAddR.h){e.preventDefault();if(editing)commitEdit();addPage();return}
   if(editing)commitEdit();
@@ -727,7 +736,7 @@ cv.addEventListener('pointerdown',e=>{
   if(e.button===2)return;
   if(tool==='laser'){act={kind:'laser'};laserAdd(e);return}
   if(!['pen','hl','eraser'].includes(tool)){const ch=ctrlHit(w);if(ch){doCtrl(ch);return}}
-  pre=ser();
+  pre=(tool==='pen'||tool==='hl')&&serC&&serC.a===note.items&&serC.n===note.items.length?serC.s:ser();
   if(tool==='select'){
     const bh=branchHandle(w);if(bh){act=prepBend(bh.it,bh.mode,w,bh);return}
     const chh=calHandle(w);if(chh){act=calAct(chh);return}const h=handleHit(w);if(h&&!h.cal){act={kind:'resize',it:h,ar:h.h/(h.w||1)};return}
@@ -740,7 +749,7 @@ cv.addEventListener('pointerdown',e=>{
       const add=e.shiftKey||addMode,gm=grpOf(it);if(!sel.has(it.id)){if(!add)sel.clear();for(const id of gm)sel.add(id)}else if(add){for(const id of gm)sel.delete(id)}updCtx();const G0=selGroup();act={kind:'move',lx:w.x,ly:w.y,x0:w.x,y0:w.y,tapIt:it,moved:false,ids:moveSet(),main:G0||(sel.size===1&&SNAPPABLE(it)?it:null),snap:null};req();return}
     if(!e.shiftKey&&!addMode)sel.clear();updCtx();
     act={kind:'marq',x0:w.x,y0:w.y,x1:w.x,y1:w.y,add:e.shiftKey||addMode};pre=null;req();return}
-  if(tool==='pen'||tool==='hl'){const hl=tool==='hl';const it={id:uid(),type:'stroke',color:hl?hlS.c:color,w:(hl?hlS.w:width)/cam.z,hl,pr:e.pointerType==='pen'||(inkSm&&!hl),pts:[r1(w.x),r1(w.y),e.pointerType==='pen'?(inkSm?PZC(pz(e)):pz(e)):inkSm&&!hl?.53:.5]};if(hl){it.ha=hlS.a;if(hlS.p!=='round')it.hp=hlS.p}if(!hl&&brush!=='ball'){it.b=brush;if(brush==='pattern')it.pat=pat}note.items.push(it);act={kind:'draw',it,sx:e.clientX,sy:e.clientY,t:Date.now(),w0:w,pen:e.pointerType==='pen'};req();return}
+  if(tool==='pen'||tool==='hl'){const hl=tool==='hl';const it={id:uid(),type:'stroke',color:hl?hlS.c:color,w:(hl?hlS.w:width)/cam.z,hl,pr:e.pointerType==='pen'||(inkSm&&!hl),pts:[r1(w.x),r1(w.y),e.pointerType==='pen'?(inkSm?PZC(pz(e)):pz(e)):inkSm&&!hl?.53:.5]};if(hl){it.ha=hlS.a;if(hlS.p!=='round')it.hp=hlS.p}if(!hl&&brush!=='ball'){it.b=brush;if(brush==='pattern')it.pat=pat}note.items.push(it);act={kind:'draw',it,sx:e.clientX,sy:e.clientY,t:Date.now(),w0:w,pen:e.pointerType==='pen',pid:e.pointerId};req();return}
   if(tool==='branch'){act={kind:'branch',it:newBranch(w),sx:e.clientX,sy:e.clientY,t:Date.now(),w0:w};req();return}
   if(tool==='eraser'){act={kind:'erase'};eraseAt(w);return}
   if(tool==='text'||tool==='cal'||tool==='mind'||tool==='omind')e.preventDefault();
@@ -750,7 +759,8 @@ cv.addEventListener('pointerdown',e=>{
   if(tool==='shape'||tool==='frame'){const it=tool==='shape'?{id:uid(),type:'shape',kind:shapeKind,fill:shapeFill,text:'',x:w.x,y:w.y,w:0,h:0,color,sw:3/cam.z,sc:1/cam.z,...(UDEF.has(shapeKind)?{ud:UDEF.get(shapeKind)}:{})}:{id:uid(),type:'frame',x:w.x,y:w.y,w:0,h:0,color,sw:3/cam.z};if(tool==='frame'){it.ord=maxOrd()+1;it.title='프레임 '+it.ord;it.color='blue'}note.items.push(it);act={kind:'create',it,x0:w.x,y0:w.y};return}
   pre=null;
 });
-cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);
+let lastPenT=-1e9;
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='pen')lastPenT=performance.now();const p=ptrs.get(e.pointerId);
   if(tool==='eraser'){erPos={x:e.clientX,y:e.clientY};req()}
   if(lpT&&lpS&&p&&Math.hypot(e.clientX-lpS.x,e.clientY-lpS.y)>10){clearTimeout(lpT);lpT=null}
   if(e.pointerType==='mouse'&&!p&&peekOn&&note)hoverPeek(e);
@@ -774,13 +784,13 @@ cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);
     case'eend':{const dx=w.x-act.lx,dy=w.y-act.ly;act.lx=w.x;act.ly=w.y;if(dx||dy){act.moved=true;moveItems(act.ids,dx,dy);req()}break}
     case'bend':doBend(act,w);req();break}
 });
-function up(e){ptrs.delete(e.pointerId);if(lpT){clearTimeout(lpT);lpT=null}if(lpG){setTimeout(()=>{lpG=false},450);act=null;return}
+function up(e){if(act&&act.pid!=null&&e.pointerId!==act.pid&&!pinch){ptrs.delete(e.pointerId);return}ptrs.delete(e.pointerId);if(lpT){clearTimeout(lpT);lpT=null}if(lpG){setTimeout(()=>{lpG=false},450);act=null;return}
   if(act&&act.kind==='peek'){const a=act;act=null;const quick=Date.now()-a.t0<300;hidePeek();if(quick)openLinks(a.it);return}
   if(pres){const d=pres.down;pres.down=null;if(e.pointerType!=='mouse')laserHead=null;if(pres.laser||!d)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<12&&Date.now()-d.t<500){const ch=ctrlHit(toW(e.clientX,e.clientY));if(ch)doCtrl(ch);else presGo(e.clientX>W*.35?1:-1)}else if(Math.abs(e.clientX-d.x)>50)presGo(e.clientX<d.x?1:-1);return}
   if(pinch){if(ptrs.size<2){pinch=null;saveCam()}return}
   const a=act;act=null;setCursor();if(!a)return;
   switch(a.kind){
-    case'draw':{if(Math.hypot(e.clientX-a.sx,e.clientY-a.sy)<6&&Date.now()-a.t<350){const ch=ctrlHit(a.w0);if(ch){note.items=note.items.filter(i=>i!==a.it);pre=null;doCtrl(ch);break}}inkFinish(a.it,a);liveK='';autoRecog(a.it);commit();break}
+    case'draw':{if(Math.hypot(e.clientX-a.sx,e.clientY-a.sy)<6&&Date.now()-a.t<350){const ch=ctrlHit(a.w0);if(ch){note.items=note.items.filter(i=>i!==a.it);pre=null;doCtrl(ch);break}}inkFinish(a.it,a);liveK='';if(!autoRecog(a.it))inkAdd=a.it;commit();break}
     case'branch':finishBranch(a);break;
     case'erase':case'resize':case'bend':case'calsc':case'calrot':case'calst':case'ebend':case'eend':commit();break;
     case'laser':if(e.pointerType!=='mouse')laserHead=null;break;
@@ -1363,7 +1373,7 @@ $('#title').addEventListener('input',()=>{if(!note)return;note.title=$('#title')
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')$('#title').blur()});
 function drawer(o){$('#drawer').classList.toggle('open',o);$('#scrim').hidden=!o;if(o){renderList();status();checkVer()}}
 /* ---------- app version / refresh ---------- */
-const APPV='2026.12.20-6';
+const APPV='2026.12.20-7';
 $('#ver').textContent='버전 '+APPV;
 let verChecked=0;
 async function latestV(){const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)throw new Error('http');const m=(await r.text()).match(/const APPV='([^']+)'/);return m?m[1]:null}
@@ -1689,7 +1699,7 @@ const HELP_EN=`<dl><dt>Language</dt><dd>Settings → Language → choose 한국�
 <dt>Calligraphy</dt><dd>Tap an empty spot with the brush button (K) to make a brush-lettering text box · Tap it again, or select a text box and use "Calligraphy style", to change 11 brush fonts, gradients, white or black outlines, shadow, arc, letter spacing, jitter and weight · Choose while watching the preview at the bottom and confirm · When selected, the corner dots resize, the blue dot on top rotates, and the bars in the middle of each side stretch it only horizontally or vertically · Gradients use two colors you pick, with adjustable blur, position and direction</dd>
 <dt>Back button</dt><dd>The phone's back button closes open windows, menus, the notes list and editing one at a time and returns to the note · Press it twice when nothing is open to close the app</dd>
 <dt>Pan · zoom</dt><dd>Drag and pinch with two fingers · mouse wheel · Space+drag · Zoom in or out up to a million times. Write deep inside, make a frame there, and a presentation flies right into it</dd>
-<dt>Pen only</dt><dd>When on, fingers pan and only an Apple Pencil or S Pen writes</dd>
+<dt>Pen only</dt><dd>When on, fingers pan and only an Apple Pencil or S Pen writes · Even when off, a palm touching the screen while you write with a pen (or right after) is ignored, so strokes are never lost</dd>
 <dt>Colour and size bar</dt><dd>When you pick the pen, highlighter, eraser, text box, mind map, shape and similar tools, a colour and size bar floats at the top of the screen · Tap a colour dot to switch; the rainbow dot has more colours · Drag along the size bar, which runs from thin to thick, to pick a size; a real-size preview and the number appear beside it · Each tool starts and ranges differently, e.g. pen 0.5–40, highlighter 6–80 · With the select tool, selected items can be recoloured from the bar · On phones the bar shrinks to one thin line with small text, attached right under the top bar</dd>
 <dt>Eraser size · partial erase</dt><dd>With the eraser, pick its size (4–120) precisely on the bar at the top · A circle the size of the eraser follows the pointer · 'Whole strokes' erases every stroke it touches; 'Partial' erases only where the eraser passes and splits the stroke</dd>
 <dt>Reordering the toolbar</dt><dd>Press and hold a button in the bottom toolbar (about half a second) and drag it sideways to move it · The new order is remembered · Restore it with 'Reset toolbar order' in the ⋯ menu · The default order is select, pan, text box, pen, highlighter, eraser…</dd>
@@ -1757,7 +1767,7 @@ function help(){modal({title:'사용법',cancel:null,ok:'알겠어요',html:EN?H
 <dt>캘리그라피</dt><dd>붓 모양 단추(K)로 빈 곳을 눌러 쓰면 붓글씨 글상자가 생겨요 · 한 번 더 누르거나 글상자를 고르고 "캘리 꾸미기"로 붓글씨 11가지 글꼴, 그라데이션, 흰·검은 테두리, 그림자, 휘기, 자간, 들쭉날쭉, 글자 굵기(가늘게~두껍게)를 바꿔요 · 창 아래 미리 보기를 보며 고르고 확인 · 캘리 글상자를 고르면 네 모서리 점으로 크기, 위쪽 파란 점으로 회전, 네 변 가운데 막대로 가로·세로로만 늘이고 줄여서 글자를 길쭉하게·납작하게 · 그라데이션은 두 색을 직접 고르고 번짐·위치·방향(가로·세로·대각선)을 조절해요</dd>
 <dt>뒤로 가기</dt><dd>폰의 뒤로 가기 버튼은 열린 창·메뉴·노트 목록·편집을 하나씩 닫고 노트 화면으로 돌아와요 · 아무것도 열려 있지 않을 때 두 번 누르면 앱이 닫혀요</dd>
 <dt>이동·확대</dt><dd>두 손가락으로 끌고 벌리기 · 마우스 휠 · 스페이스+끌기 · 백만 배까지 확대·축소돼요. 깊이 들어가서 쓰고 프레임을 만들면 발표 때 그곳까지 날아 들어가요</dd>
-<dt>펜만</dt><dd>켜면 손가락은 이동, 애플펜슬·S펜으로만 필기</dd>
+<dt>펜만</dt><dd>켜면 손가락은 이동, 애플펜슬·S펜으로만 필기 · 꺼져 있어도 펜으로 쓰는 중이나 막 쓴 직후에 손바닥이 닿으면 무시해서 획이 빠지지 않아요</dd>
 <dt>위쪽 색·굵기 막대</dt><dd>펜·형광펜·지우개·글상자·마인드맵·도형 등을 고르면 화면 위쪽에 색과 굵기 막대가 떠요 · 색 점을 누르면 바로 바뀌고, 무지개 점은 더 많은 색이에요 · 굵기는 가는 쪽에서 굵은 쪽으로 이어지는 막대(스펙트럼)를 끌어서 고르고, 옆에 실제 크기 미리보기와 숫자가 나와요 · 펜은 0.5~40, 형광펜은 6~80처럼 도구마다 시작 굵기와 범위가 달라요 · 고르기 도구에서 항목을 고르면 색 막대로 색을 바꿀 수 있어요 · 스마트폰에서는 막대가 작은 글씨로 한 줄이 되어 위쪽 제목 줄 바로 아래에 딱 붙어요</dd>
 <dt>지우개 크기·부분 지우기</dt><dd>지우개를 고르면 위쪽 막대에서 지우개 크기(4~120)를 막대로 세밀하게 골라요 · 화면에 지우개 크기만큼 동그라미가 보여요 · '획 지우기'는 닿은 획 전체를, '부분 지우기'는 지우개가 지나간 부분만 지워요(획이 둘로 나뉘어요)</dd>
 <dt>도구 줄 순서 바꾸기</dt><dd>아래 도구 줄의 단추를 꾹 누른 채(약 0.5초) 옆으로 끌면 원하는 자리로 옮겨져요 · 바꾼 순서는 기억돼요 · ⋯ 메뉴의 '도구 줄 순서 처음대로'로 되돌려요 · 기본 순서는 선택·이동·글상자·펜·형광펜·지우개… 예요</dd>
