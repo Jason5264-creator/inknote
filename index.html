@@ -740,7 +740,7 @@ cv.addEventListener('pointerdown',e=>{
       const add=e.shiftKey||addMode,gm=grpOf(it);if(!sel.has(it.id)){if(!add)sel.clear();for(const id of gm)sel.add(id)}else if(add){for(const id of gm)sel.delete(id)}updCtx();const G0=selGroup();act={kind:'move',lx:w.x,ly:w.y,x0:w.x,y0:w.y,tapIt:it,moved:false,ids:moveSet(),main:G0||(sel.size===1&&SNAPPABLE(it)?it:null),snap:null};req();return}
     if(!e.shiftKey&&!addMode)sel.clear();updCtx();
     act={kind:'marq',x0:w.x,y0:w.y,x1:w.x,y1:w.y,add:e.shiftKey||addMode};pre=null;req();return}
-  if(tool==='pen'||tool==='hl'){const hl=tool==='hl';const it={id:uid(),type:'stroke',color:hl?hlS.c:color,w:(hl?hlS.w:width)/cam.z,hl,pr:e.pointerType==='pen'||(inkSm&&!hl),pts:[r1(w.x),r1(w.y),e.pointerType==='pen'?pz(e):inkSm&&!hl?.53:.5]};if(hl){it.ha=hlS.a;if(hlS.p!=='round')it.hp=hlS.p}if(!hl&&brush!=='ball'){it.b=brush;if(brush==='pattern')it.pat=pat}note.items.push(it);act={kind:'draw',it,sx:e.clientX,sy:e.clientY,t:Date.now(),w0:w,pen:e.pointerType==='pen'};req();return}
+  if(tool==='pen'||tool==='hl'){const hl=tool==='hl';const it={id:uid(),type:'stroke',color:hl?hlS.c:color,w:(hl?hlS.w:width)/cam.z,hl,pr:e.pointerType==='pen'||(inkSm&&!hl),pts:[r1(w.x),r1(w.y),e.pointerType==='pen'?(inkSm?PZC(pz(e)):pz(e)):inkSm&&!hl?.53:.5]};if(hl){it.ha=hlS.a;if(hlS.p!=='round')it.hp=hlS.p}if(!hl&&brush!=='ball'){it.b=brush;if(brush==='pattern')it.pat=pat}note.items.push(it);act={kind:'draw',it,sx:e.clientX,sy:e.clientY,t:Date.now(),w0:w,pen:e.pointerType==='pen'};req();return}
   if(tool==='branch'){act={kind:'branch',it:newBranch(w),sx:e.clientX,sy:e.clientY,t:Date.now(),w0:w};req();return}
   if(tool==='eraser'){act={kind:'erase'};eraseAt(w);return}
   if(tool==='text'||tool==='cal'||tool==='mind'||tool==='omind')e.preventDefault();
@@ -760,7 +760,7 @@ cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);
   if(!act)return;const w=toW(e.clientX,e.clientY);
   switch(act.kind){
     case'pan':cam.x=act.cx-(e.clientX-act.sx)/cam.z;cam.y=act.cy-(e.clientY-act.sy)/cam.z;req();break;
-    case'draw':{if(!act.raw)inkFeed(act,e,false);inkTrail(act,e);req();break}
+    case'draw':{inkFeed(act,e);inkTrail(act,e);req();break}
     case'branch':{let evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs=[e];const P=act.it.pts;for(const ev of evs){const q=toW(ev.clientX,ev.clientY);if(Math.hypot(q.x-P[P.length-3],q.y-P[P.length-2])<.9/cam.z)continue;P.push(r1(q.x),r1(q.y),pz(ev))}act.it._bb=null;req();break}
     case'erase':eraseAt(w);break;
     case'move':{const dx=w.x-act.lx,dy=w.y-act.ly;act.lx=w.x;act.ly=w.y;if(dx||dy){act.moved=true;moveItems(act.ids,dx,dy);if(act.main)act.snap=findSnap(act.main);req()}break}
@@ -790,7 +790,6 @@ function up(e){ptrs.delete(e.pointerId);if(lpT){clearTimeout(lpT);lpT=null}if(lp
     case'pan':saveCam();break}
   req()}
 /* real-time ink: raw input as soon as it arrives, immediate drawing of the new piece, OS ink trail where available */
-if('onpointerrawupdate' in window)cv.addEventListener('pointerrawupdate',e=>{const a=act;if(!a||a.kind!=='draw'||pinch||ptrs.size!==1||!ptrs.has(e.pointerId))return;a.raw=1;inkFeed(a,e,true)});
 cv.addEventListener('pointerleave',()=>{if(erPos){erPos=null;req()}});cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('contextmenu',e=>{e.preventDefault();if(lastPtr==='mouse'||e.pointerType==='mouse')openRMenu(e)});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){laserHead=null;hidePeek();req()}});
@@ -1364,7 +1363,7 @@ $('#title').addEventListener('input',()=>{if(!note)return;note.title=$('#title')
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')$('#title').blur()});
 function drawer(o){$('#drawer').classList.toggle('open',o);$('#scrim').hidden=!o;if(o){renderList();status();checkVer()}}
 /* ---------- app version / refresh ---------- */
-const APPV='2026.12.20-4';
+const APPV='2026.12.20-5';
 $('#ver').textContent='버전 '+APPV;
 let verChecked=0;
 async function latestV(){const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)throw new Error('http');const m=(await r.text()).match(/const APPV='([^']+)'/);return m?m[1]:null}
@@ -1697,7 +1696,7 @@ const HELP_EN=`<dl><dt>Language</dt><dd>Settings → Language → choose 한국�
 <dt>Mind map button group</dt><dd>Mind map, omindmap and hand branch now share one toolbar button (small triangle in the corner) · Press and hold it, or tap it again while it is active, to choose one of the three · The chosen tool shows on the button · Shortcuts M, O and B still work</dd>
 <dt>Select</dt><dd>Tap to select and drag to move · Double-tap to edit text · Drag over an empty spot with the mouse to select several</dd>
 <dt>Shapes</dt><dd>The shape tool (R) offers 14 shapes and fills · Write text inside shapes, and grow mind map or hand branches from them</dd>
-<dt>Handwriting polish</dt><dd>While you write, hand shake is steadied so lines come out smooth; line width is kept even, so writing looks neater · Sharp corners are kept · Ink appears instantly as you write, even in notes with lots of drawings · In Chrome and Edge, pen input is drawn the moment it arrives, and on Windows and Chromebooks the system draws the ink at the pen tip first, so there is almost no gap between pen and line · Tap the pen again and use <i>Steady lines · natural width</i> to turn it on or off</dd>
+<dt>Handwriting polish</dt><dd>While you write, hand shake is steadied so lines come out smooth; line width is kept even, so writing looks neater · Tiny hooks where the pen touches down or lifts are removed · Sharp corners are kept · Ink appears instantly as you write, even in notes with lots of drawings · In Chrome and Edge, pen input is drawn the moment it arrives, and on Windows and Chromebooks the system draws the ink at the pen tip first, so there is almost no gap between pen and line · Tap the pen again and use <i>Steady lines · natural width</i> to turn it on or off</dd>
 <dt>Pen types</dt><dd>Tap the pen again to choose size (1–40) and color · Ballpoint, fountain pen, brush, pencil, marker, crayon, airbrush, dashed, neon, rainbow and pattern pens (star, heart, flower…)</dd>
 <dt>Background</dt><dd>⋯ menu → Change background: 14 colors and 10 patterns such as grid, lined and music staff · Set separately for each note</dd>
 <dt>Memo preview</dt><dd>Hover over a branch with a link or document, or press and hold its link badge, to peek at its content · Turn on or off in the ⋯ menu</dd>
@@ -1765,7 +1764,7 @@ function help(){modal({title:'사용법',cancel:null,ok:'알겠어요',html:EN?H
 <dt>마인드맵 단추 묶음</dt><dd>마인드맵·omindmap·손 가지는 도구 줄에서 단추 하나로 묶였어요(오른쪽 아래 작은 세모 표시) · 꾹 누르거나, 고른 상태에서 한 번 더 누르면 셋 중에서 골라요 · 고른 도구가 단추에 보여요 · 단축키 M·O·B도 그대로 돼요</dd>
 <dt>선택</dt><dd>탭해서 고르고 끌어 옮기기 · 두 번 탭하면 글 편집 · 마우스로 빈 곳을 끌면 여러 개 선택</dd>
 <dt>도형</dt><dd>도형 도구(R)를 누르면 14가지 모양과 채우기를 고를 수 있어요 · 도형 안에 글을 쓰고, 도형에서 마인드맵이나 손 가지를 뻗을 수 있어요</dd>
-<dt>필기 다듬기</dt><dd>펜으로 쓰면 손떨림을 잡아 선을 매끄럽게 하고, 굵기를 고르게 다듬어 글씨가 깔끔해져요 · ㄱ·ㄴ 같은 꺾인 모서리는 그대로 살려요 · 쓰는 동안 화면에 바로바로 그려지고, 그림이 많은 노트에서도 끊기지 않아요 · 크롬·엣지에서는 펜 입력을 화면 갱신을 기다리지 않고 바로 받아 그리고, 윈도우·크롬북에서는 시스템이 펜 끝 잉크를 먼저 그려 줘서 펜과 선 사이 틈이 거의 없어요 · 펜을 한 번 더 눌러 <i>손떨림 보정 · 자연스러운 굵기</i>로 끄고 켜요</dd>
+<dt>필기 다듬기</dt><dd>펜으로 쓰면 손떨림을 잡아 선을 매끄럽게 하고, 굵기를 고르게 다듬어 글씨가 깔끔해져요 · 펜을 대고 뗄 때 생기는 작은 갈고리도 지워요 · ㄱ·ㄴ 같은 꺾인 모서리는 그대로 살려요 · 쓰는 동안 화면에 바로바로 그려지고, 그림이 많은 노트에서도 끊기지 않아요 · 크롬·엣지에서는 펜 입력을 화면 갱신을 기다리지 않고 바로 받아 그리고, 윈도우·크롬북에서는 시스템이 펜 끝 잉크를 먼저 그려 줘서 펜과 선 사이 틈이 거의 없어요 · 펜을 한 번 더 눌러 <i>손떨림 보정 · 자연스러운 굵기</i>로 끄고 켜요</dd>
 <dt>펜 종류</dt><dd>펜을 한 번 더 누르면 굵기(1~40)와 색도 바로 고를 수 있어요 · 볼펜·만년필·붓·연필·마커·크레용·에어브러시·점선·네온·무지개와 패턴 펜(별·하트·꽃 등)</dd>
 <dt>배경</dt><dd>⋯ 메뉴 → 배경 바꾸기에서 14가지 색과 모눈·줄노트·오선지 등 10가지 무늬 · 노트마다 따로 정해져요</dd>
 <dt>메모 미리보기</dt><dd>링크·문서가 달린 가지에 마우스를 올리거나 고리 표시를 손가락으로 꾹 누르면 내용이 살짝 보여요 · ⋯ 메뉴에서 켜고 끄기</dd>
@@ -2063,21 +2062,27 @@ function recogSel(){const L=selItems().filter(i=>i.type==='stroke');if(!L.length
 let autoShp=false;
 /* ---------- handwriting polish: steadying, natural width, tidy ends ---------- */
 let inkSm=true;
+const PZC=v=>.3+v*.45;
 function inkPt(a,q,ev){const it=a.it,P=it.pts,t=ev.timeStamp||performance.now();let S=a.sm;if(!S)S=a.sm={x:P[0],y:P[1],rx:P[0],ry:P[1],t,v:0,p:P[2]};
   const dt=Math.max(1,t-S.t),v=Math.hypot(q.x-S.rx,q.y-S.ry)*cam.z/dt;S.v=S.v*.6+Math.min(v,6)*.4;S.t=t;S.rx=q.x;S.ry=q.y;a.tail=[q.x,q.y];
   const al=clamp(.32+S.v*.45,.32,1);S.x+=(q.x-S.x)*al;S.y+=(q.y-S.y)*al;
-  if(a.pen)S.p=S.p*.4+pz(ev)*.6;else if(!it.hl){const tg=clamp(.56-S.v*.03,.48,.56);S.p=S.p*.85+tg*.15}
+  if(a.ts!=null&&t<a.ts)return;a.ts=t;if(a.pen)S.p=S.p*.5+PZC(pz(ev))*.5;else if(!it.hl){const tg=clamp(.56-S.v*.03,.48,.56);S.p=S.p*.85+tg*.15}
+  const W=a.rw||(a.rw=[P[0],P[1],P[2]]);if(Math.hypot(q.x-W[W.length-3],q.y-W[W.length-2])>=.6/cam.z)W.push(q.x,q.y,a.pen?PZC(pz(ev)):S.p);
   if(Math.hypot(S.x-P[P.length-3],S.y-P[P.length-2])<.9/cam.z)return;P.push(r1(S.x),r1(S.y),Math.round(S.p*100)/100)}
 let inkPres=null;try{if(navigator.ink&&navigator.ink.requestPresenter&&/Windows|CrOS/.test(navigator.userAgent))navigator.ink.requestPresenter({presentationArea:cv}).then(p=>{inkPres=p}).catch(()=>{})}catch(_){}
-function inkFeed(a,e,raw){let evs=[];try{evs=e.getCoalescedEvents?e.getCoalescedEvents():[]}catch(_){}if(!evs.length)evs=[e];const P=a.it.pts;
+function inkFeed(a,e){let evs=[];try{evs=e.getCoalescedEvents?e.getCoalescedEvents():[]}catch(_){}if(!evs.length)evs=[e];const P=a.it.pts;
   if(inkSm)for(const ev of evs)inkPt(a,toW(ev.clientX,ev.clientY),ev);
   else for(const ev of evs){const q=toW(ev.clientX,ev.clientY);a.tail=[q.x,q.y];if(Math.hypot(q.x-P[P.length-3],q.y-P[P.length-2])<.9/cam.z)continue;P.push(r1(q.x),r1(q.y),pz(ev))}
-  a.it._bb=null;if(raw)req()}
+  a.it._bb=null}
 function inkTrail(a,e){const it=a.it;if(!inkPres||it.hl||(it.b&&it.b!=='ball'))return;try{const pr=it.pts[it.pts.length-1];inkPres.updateInkTrailStartPoint(e,{color:colr(it.color,false),diameter:Math.max(1,it.w*cam.z*(it.pr?.35+pr*1.3:1))})}catch(_){}}
-function inkFinish(it,a){if(!inkSm||!a||!a.sm)return;const P=it.pts;if(a.tail){const lx=P[P.length-3],ly=P[P.length-2];if(Math.hypot(a.tail[0]-lx,a.tail[1]-ly)>.5/cam.z)P.push(r1(a.tail[0]),r1(a.tail[1]),P[P.length-1])}
+function unhook(P,H){const n=P.length/3;if(n<6)return P;const X=i=>P[i*3],Y=i=>P[i*3+1];let L=0;for(let i=1;i<n;i++)L+=Math.hypot(X(i)-X(i-1),Y(i)-Y(i-1));if(L<H*5)return P;
+  const cut=(fw)=>{const at=k=>fw?k:n-1-k;let s=0,k=1;while(k<n-1&&s<H){s+=Math.hypot(X(at(k))-X(at(k-1)),Y(at(k))-Y(at(k-1)));k++}const k1=k-1;let s2=0;while(k<n-1&&s2<H*2){s2+=Math.hypot(X(at(k))-X(at(k-1)),Y(at(k))-Y(at(k-1)));k++}
+    const ax=X(at(k1))-X(at(0)),ay=Y(at(k1))-Y(at(0)),bx=X(at(k))-X(at(k1)),by=Y(at(k))-Y(at(k1)),l=Math.hypot(ax,ay)*Math.hypot(bx,by);return l>0&&(ax*bx+ay*by)/l<(L>=H*10?.45:-.2)?k1:0};
+  const a=cut(true),b=cut(false);return a||b?P.slice(a*3,(n-b)*3):P}
+function inkFinish(it,a){if(!inkSm||!a||!a.sm)return;let P=it.pts;if(a.rw&&a.rw.length>=12){P=unhook(a.rw.slice(),Math.max(5/cam.z,it.w*1.3));it.pts=P}else if(a.tail){const lx=P[P.length-3],ly=P[P.length-2];if(Math.hypot(a.tail[0]-lx,a.tail[1]-ly)>.5/cam.z)P.push(r1(a.tail[0]),r1(a.tail[1]),P[P.length-1])}
   const n=P.length/3;if(n<4)return;const X=i=>P[i*3],Y=i=>P[i*3+1],R=4/cam.z,cor=new Uint8Array(n);
   for(let i=1;i<n-1;i++){let j=i-1,k=i+1;while(j>0&&Math.hypot(X(i)-X(j),Y(i)-Y(j))<R)j--;while(k<n-1&&Math.hypot(X(k)-X(i),Y(k)-Y(i))<R)k++;const ax=X(i)-X(j),ay=Y(i)-Y(j),bx=X(k)-X(i),by=Y(k)-Y(i),l=Math.hypot(ax,ay)*Math.hypot(bx,by);if(l>0&&(ax*bx+ay*by)/l<.35)cor[i]=1}
-  for(let pass=0;pass<2;pass++){const Q=P.slice();for(let i=1;i<n-1;i++){if(cor[i])continue;P[i*3]=(Q[i*3-3]+2*Q[i*3]+Q[i*3+3])/4;P[i*3+1]=(Q[i*3-2]+2*Q[i*3+1]+Q[i*3+4])/4}}
+  for(let pass=0;pass<3;pass++){const Q=P.slice();for(let i=1;i<n-1;i++){if(cor[i])continue;P[i*3]=(Q[i*3-3]+2*Q[i*3]+Q[i*3+3])/4;P[i*3+1]=(Q[i*3-2]+2*Q[i*3+1]+Q[i*3+4])/4}}
   if(!it.hl){for(let pass=0;pass<2;pass++){const Q=P.slice();for(let i=1;i<n-1;i++)P[i*3+2]=(Q[i*3-1]+2*Q[i*3+2]+Q[i*3+5])/4}
     if(!a.pen){const cum=[0];for(let i=1;i<n;i++)cum.push(cum[i-1]+Math.hypot(X(i)-X(i-1),Y(i)-Y(i-1)));const L=cum[n-1];if(L>it.w*2.5){const Lt=Math.min(L*.2,it.w*2.5);for(let i=0;i<n;i++){const f0=.9+.1*Math.min(1,cum[i]/Lt),f1=.82+.18*Math.min(1,(L-cum[i])/Lt);P[i*3+2]*=Math.min(f0,f1)}}}}
   for(let i=0;i<P.length;i++)P[i]=i%3===2?Math.round(P[i]*100)/100:r1(P[i]);it._bb=null}
