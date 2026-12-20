@@ -1363,7 +1363,7 @@ $('#title').addEventListener('input',()=>{if(!note)return;note.title=$('#title')
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')$('#title').blur()});
 function drawer(o){$('#drawer').classList.toggle('open',o);$('#scrim').hidden=!o;if(o){renderList();status();checkVer()}}
 /* ---------- app version / refresh ---------- */
-const APPV='2026.12.20-5';
+const APPV='2026.12.20-6';
 $('#ver').textContent='버전 '+APPV;
 let verChecked=0;
 async function latestV(){const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)throw new Error('http');const m=(await r.text()).match(/const APPV='([^']+)'/);return m?m[1]:null}
@@ -1696,7 +1696,7 @@ const HELP_EN=`<dl><dt>Language</dt><dd>Settings → Language → choose 한국�
 <dt>Mind map button group</dt><dd>Mind map, omindmap and hand branch now share one toolbar button (small triangle in the corner) · Press and hold it, or tap it again while it is active, to choose one of the three · The chosen tool shows on the button · Shortcuts M, O and B still work</dd>
 <dt>Select</dt><dd>Tap to select and drag to move · Double-tap to edit text · Drag over an empty spot with the mouse to select several</dd>
 <dt>Shapes</dt><dd>The shape tool (R) offers 14 shapes and fills · Write text inside shapes, and grow mind map or hand branches from them</dd>
-<dt>Handwriting polish</dt><dd>While you write, hand shake is steadied so lines come out smooth; line width is kept even, so writing looks neater · Tiny hooks where the pen touches down or lifts are removed · Sharp corners are kept · Ink appears instantly as you write, even in notes with lots of drawings · In Chrome and Edge, pen input is drawn the moment it arrives, and on Windows and Chromebooks the system draws the ink at the pen tip first, so there is almost no gap between pen and line · Tap the pen again and use <i>Steady lines · natural width</i> to turn it on or off</dd>
+<dt>Handwriting polish</dt><dd>Off by default: what you write is kept exactly as you write it · Ink appears instantly as you write, even in notes with lots of drawings, and on Windows and Chromebooks the system draws the ink at the pen tip first · If you want shaky lines smoothed and width evened out, tap the pen again and turn on <i>Steady lines · natural width</i></dd>
 <dt>Pen types</dt><dd>Tap the pen again to choose size (1–40) and color · Ballpoint, fountain pen, brush, pencil, marker, crayon, airbrush, dashed, neon, rainbow and pattern pens (star, heart, flower…)</dd>
 <dt>Background</dt><dd>⋯ menu → Change background: 14 colors and 10 patterns such as grid, lined and music staff · Set separately for each note</dd>
 <dt>Memo preview</dt><dd>Hover over a branch with a link or document, or press and hold its link badge, to peek at its content · Turn on or off in the ⋯ menu</dd>
@@ -1764,7 +1764,7 @@ function help(){modal({title:'사용법',cancel:null,ok:'알겠어요',html:EN?H
 <dt>마인드맵 단추 묶음</dt><dd>마인드맵·omindmap·손 가지는 도구 줄에서 단추 하나로 묶였어요(오른쪽 아래 작은 세모 표시) · 꾹 누르거나, 고른 상태에서 한 번 더 누르면 셋 중에서 골라요 · 고른 도구가 단추에 보여요 · 단축키 M·O·B도 그대로 돼요</dd>
 <dt>선택</dt><dd>탭해서 고르고 끌어 옮기기 · 두 번 탭하면 글 편집 · 마우스로 빈 곳을 끌면 여러 개 선택</dd>
 <dt>도형</dt><dd>도형 도구(R)를 누르면 14가지 모양과 채우기를 고를 수 있어요 · 도형 안에 글을 쓰고, 도형에서 마인드맵이나 손 가지를 뻗을 수 있어요</dd>
-<dt>필기 다듬기</dt><dd>펜으로 쓰면 손떨림을 잡아 선을 매끄럽게 하고, 굵기를 고르게 다듬어 글씨가 깔끔해져요 · 펜을 대고 뗄 때 생기는 작은 갈고리도 지워요 · ㄱ·ㄴ 같은 꺾인 모서리는 그대로 살려요 · 쓰는 동안 화면에 바로바로 그려지고, 그림이 많은 노트에서도 끊기지 않아요 · 크롬·엣지에서는 펜 입력을 화면 갱신을 기다리지 않고 바로 받아 그리고, 윈도우·크롬북에서는 시스템이 펜 끝 잉크를 먼저 그려 줘서 펜과 선 사이 틈이 거의 없어요 · 펜을 한 번 더 눌러 <i>손떨림 보정 · 자연스러운 굵기</i>로 끄고 켜요</dd>
+<dt>필기 다듬기</dt><dd>처음에는 꺼져 있어서 쓰는 그대로 저장되고 보여요 · 쓰는 동안 화면에 바로바로 그려지고, 그림이 많은 노트에서도 끊기지 않아요 · 윈도우·크롬북에서는 시스템이 펜 끝 잉크를 먼저 그려 줘요 · 손떨림을 잡고 굵기를 고르게 다듬고 싶으면 펜을 한 번 더 눌러 <i>손떨림 보정 · 자연스러운 굵기</i>를 켜요</dd>
 <dt>펜 종류</dt><dd>펜을 한 번 더 누르면 굵기(1~40)와 색도 바로 고를 수 있어요 · 볼펜·만년필·붓·연필·마커·크레용·에어브러시·점선·네온·무지개와 패턴 펜(별·하트·꽃 등)</dd>
 <dt>배경</dt><dd>⋯ 메뉴 → 배경 바꾸기에서 14가지 색과 모눈·줄노트·오선지 등 10가지 무늬 · 노트마다 따로 정해져요</dd>
 <dt>메모 미리보기</dt><dd>링크·문서가 달린 가지에 마우스를 올리거나 고리 표시를 손가락으로 꾹 누르면 내용이 살짝 보여요 · ⋯ 메뉴에서 켜고 끄기</dd>
@@ -2061,7 +2061,7 @@ function recogSel(){const L=selItems().filter(i=>i.type==='stroke');if(!L.length
   const ids=new Set(L.map(i=>i.id));note.items=note.items.filter(i=>!ids.has(i.id));note.items.push(it);sel=new Set([it.id]);commit();toast(`${nm}(으)로 바꿨어요 · 안에 글자를 써 보세요`);setTimeout(()=>startEdit(it),30)}
 let autoShp=false;
 /* ---------- handwriting polish: steadying, natural width, tidy ends ---------- */
-let inkSm=true;
+let inkSm=false;
 const PZC=v=>.3+v*.45;
 function inkPt(a,q,ev){const it=a.it,P=it.pts,t=ev.timeStamp||performance.now();let S=a.sm;if(!S)S=a.sm={x:P[0],y:P[1],rx:P[0],ry:P[1],t,v:0,p:P[2]};
   const dt=Math.max(1,t-S.t),v=Math.hypot(q.x-S.rx,q.y-S.ry)*cam.z/dt;S.v=S.v*.6+Math.min(v,6)*.4;S.t=t;S.rx=q.x;S.ry=q.y;a.tail=[q.x,q.y];
@@ -2493,7 +2493,7 @@ function toggleBrushPop(){const m=$('#brushpop');if(!m.hidden){m.hidden=true;ret
   m.querySelectorAll('.bb').forEach(bt=>prevBrush(bt.querySelector('canvas'),bt.dataset.br,bt.dataset.pt));m.hidden=false}
 $('#brushpop').addEventListener('input',e=>{if(e.target.id==='bwR'){setWidth(+e.target.value);penRefresh()}else if(e.target.id==='bpick'){setColor(e.target.value,true);penRefresh()}});
 $('#brushpop').addEventListener('change',e=>{if(e.target.id==='bpick'){setColor(e.target.value);penRefresh()}});
-$('#brushpop').addEventListener('click',e=>{const ism=e.target.closest('[data-ism]');if(ism){e.stopPropagation();inkSm=!inkSm;IDB.kput('inkSm',inkSm).catch(()=>{});ism.classList.toggle('on',inkSm);ism.textContent=(inkSm?'✓ ':'')+'손떨림 보정 · 자연스러운 굵기';toast(inkSm?'필기를 부드럽게 다듬어요':'필기 다듬기를 껐어요');return}const ash=e.target.closest('[data-ash]');if(ash){e.stopPropagation();autoShp=!autoShp;IDB.kput('autoShp',autoShp).catch(()=>{});ash.classList.toggle('on',autoShp);ash.textContent=(autoShp?'✓ ':'')+'그린 원·네모·세모·마름모를 도형으로 바꾸기';toast(autoShp?'펜으로 원·네모·세모·마름모를 닫힌 모양으로 그리면 도형으로 바뀌어요':'도형 인식을 껐어요');return}
+$('#brushpop').addEventListener('click',e=>{const ism=e.target.closest('[data-ism]');if(ism){e.stopPropagation();inkSm=!inkSm;IDB.kput('inkSm2',inkSm).catch(()=>{});ism.classList.toggle('on',inkSm);ism.textContent=(inkSm?'✓ ':'')+'손떨림 보정 · 자연스러운 굵기';toast(inkSm?'필기를 부드럽게 다듬어요':'필기 다듬기를 껐어요');return}const ash=e.target.closest('[data-ash]');if(ash){e.stopPropagation();autoShp=!autoShp;IDB.kput('autoShp',autoShp).catch(()=>{});ash.classList.toggle('on',autoShp);ash.textContent=(autoShp?'✓ ':'')+'그린 원·네모·세모·마름모를 도형으로 바꾸기';toast(autoShp?'펜으로 원·네모·세모·마름모를 닫힌 모양으로 그리면 도형으로 바뀌어요':'도형 인식을 껐어요');return}
   const bc=e.target.closest('[data-bc]'),bw=e.target.closest('[data-bw]');if(bc||bw){e.stopPropagation();if(bc)setColor(bc.dataset.bc);if(bw)setWidth(+bw.dataset.bw);if(tool!=='pen')setTool('pen');penRefresh();return}
   const bt=e.target.closest('[data-br]');if(!bt)return;e.stopPropagation();brush=bt.dataset.br;if(brush==='pattern')pat=bt.dataset.pt;IDB.kput('brush',{b:brush,p:pat}).catch(()=>{});$('#brushpop').hidden=true;if(tool!=='pen')setTool('pen');toast((brush==='pattern'?'패턴 · '+PATS.find(x=>x[0]===pat)[1]:BRUSHES.find(x=>x[0]===brush)[1])+' 펜')});
 let penHint=false;const txHint={};
@@ -2765,7 +2765,7 @@ resize();themeCheck();setWidth(4,true);setColor('ink');setTool('pen');
   try{const pk=await IDB.kget('peek');if(pk===false)peekOn=false}catch(e){}
   try{const a=await IDB.kget('txDef');if(a&&a.size)txDef=a;const b2=await IDB.kget('calDef');if(b2&&b2.size)calDef={...b2,cal:b2.cal||{}}}catch(e){}
   try{if(await IDB.kget('autoShp'))autoShp=true}catch(e){}
-  try{if(await IDB.kget('inkSm')===false)inkSm=false}catch(e){}
+  try{if(await IDB.kget('inkSm2')===true)inkSm=true}catch(e){}
   try{const w=await IDB.kget('width');if(w>0&&w<=40)setWidth(w,true)}catch(e){}
   try{const v=await IDB.kget('eraw');if(v>=2&&v<=200)eraW=v;const m=await IDB.kget('emode');if(m==='part'||m==='stroke')emode=m}catch(e){}
   try{const o=await IDB.kget('tbord');if(Array.isArray(o))tbApply(o)}catch(e){}
