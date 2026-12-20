@@ -760,7 +760,8 @@ cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);
   if(!act)return;const w=toW(e.clientX,e.clientY);
   switch(act.kind){
     case'pan':cam.x=act.cx-(e.clientX-act.sx)/cam.z;cam.y=act.cy-(e.clientY-act.sy)/cam.z;req();break;
-    case'draw':case'branch':{let evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs=[e];const P=act.it.pts,sm=act.kind==='draw'&&inkSm;if(sm){for(const ev of evs)inkPt(act,toW(ev.clientX,ev.clientY),ev);let pe=[];try{pe=e.getPredictedEvents?e.getPredictedEvents():[]}catch(_){}if(pe.length){const q=toW(pe[pe.length-1].clientX,pe[pe.length-1].clientY),t=act.tail;act.pred=t&&Math.hypot(q.x-t[0],q.y-t[1])*cam.z<40?[q.x,q.y]:null}else act.pred=null;act.it._bb=null;req();break}for(const ev of evs){const q=toW(ev.clientX,ev.clientY);if(Math.hypot(q.x-P[P.length-3],q.y-P[P.length-2])<.9/cam.z)continue;P.push(r1(q.x),r1(q.y),pz(ev))}act.it._bb=null;req();break}
+    case'draw':{if(act.raw)inkPredict(act,e);else inkFeed(act,e,false);inkTrail(act,e);req();break}
+    case'branch':{let evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs=[e];const P=act.it.pts;for(const ev of evs){const q=toW(ev.clientX,ev.clientY);if(Math.hypot(q.x-P[P.length-3],q.y-P[P.length-2])<.9/cam.z)continue;P.push(r1(q.x),r1(q.y),pz(ev))}act.it._bb=null;req();break}
     case'erase':eraseAt(w);break;
     case'move':{const dx=w.x-act.lx,dy=w.y-act.ly;act.lx=w.x;act.ly=w.y;if(dx||dy){act.moved=true;moveItems(act.ids,dx,dy);if(act.main)act.snap=findSnap(act.main);req()}break}
     case'calsc':{const it=act.it,d=act.d,L2=d.x*d.x+d.y*d.y||1,k=Math.max(.12,((w.x-act.a.x)*d.x+(w.y-act.a.y)*d.y)/L2),o=act.o;if(it.type==='image')it.h=o.h*k;else it.size=Math.max(6,Math.round(o.size*k*10)/10);it.w=o.w*k;it.x=act.a.x+(o.x-act.a.x)*k;it.y=act.a.y+(o.y-act.a.y)*k;it._k=null;req();break}
@@ -788,6 +789,8 @@ function up(e){ptrs.delete(e.pointerId);if(lpT){clearTimeout(lpT);lpT=null}if(lp
     case'marq':{const x=Math.min(a.x0,a.x1),y=Math.min(a.y0,a.y1),x2=Math.max(a.x0,a.x1),y2=Math.max(a.y0,a.y1);if(!a.add)sel.clear();setTimeout(expandSel,0);const HD=mindInfo().hid;for(const it of note.items){if(HD.has(it.id))continue;const b=bb(it);if(b.x>=x&&b.y>=y&&b.x+b.w<=x2&&b.y+b.h<=y2)sel.add(it.id)}updCtx();break}
     case'pan':saveCam();break}
   req()}
+/* real-time ink: raw input as soon as it arrives, immediate drawing of the new piece, OS ink trail where available */
+if('onpointerrawupdate' in window)cv.addEventListener('pointerrawupdate',e=>{const a=act;if(!a||a.kind!=='draw'||pinch||ptrs.size!==1||!ptrs.has(e.pointerId))return;a.raw=1;inkFeed(a,e,true)});
 cv.addEventListener('pointerleave',()=>{if(erPos){erPos=null;req()}});cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('contextmenu',e=>{e.preventDefault();if(lastPtr==='mouse'||e.pointerType==='mouse')openRMenu(e)});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){laserHead=null;hidePeek();req()}});
@@ -1361,7 +1364,7 @@ $('#title').addEventListener('input',()=>{if(!note)return;note.title=$('#title')
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')$('#title').blur()});
 function drawer(o){$('#drawer').classList.toggle('open',o);$('#scrim').hidden=!o;if(o){renderList();status();checkVer()}}
 /* ---------- app version / refresh ---------- */
-const APPV='2026.12.20-2';
+const APPV='2026.12.20-3';
 $('#ver').textContent='버전 '+APPV;
 let verChecked=0;
 async function latestV(){const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)throw new Error('http');const m=(await r.text()).match(/const APPV='([^']+)'/);return m?m[1]:null}
@@ -1694,7 +1697,7 @@ const HELP_EN=`<dl><dt>Language</dt><dd>Settings → Language → choose 한국�
 <dt>Mind map button group</dt><dd>Mind map, omindmap and hand branch now share one toolbar button (small triangle in the corner) · Press and hold it, or tap it again while it is active, to choose one of the three · The chosen tool shows on the button · Shortcuts M, O and B still work</dd>
 <dt>Select</dt><dd>Tap to select and drag to move · Double-tap to edit text · Drag over an empty spot with the mouse to select several</dd>
 <dt>Shapes</dt><dd>The shape tool (R) offers 14 shapes and fills · Write text inside shapes, and grow mind map or hand branches from them</dd>
-<dt>Handwriting polish</dt><dd>While you write, hand shake is steadied so lines come out smooth; fast parts get slightly thinner and stroke ends taper a little, so writing looks neater · Sharp corners are kept · Ink appears instantly as you write, even in notes with lots of drawings · Tap the pen again and use <i>Steady lines · natural width</i> to turn it on or off</dd>
+<dt>Handwriting polish</dt><dd>While you write, hand shake is steadied so lines come out smooth; fast parts get slightly thinner and stroke ends taper a little, so writing looks neater · Sharp corners are kept · Ink appears instantly as you write, even in notes with lots of drawings · In Chrome and Edge, pen input is drawn the moment it arrives, and on Windows and Chromebooks the system draws the ink at the pen tip first, so there is almost no gap between pen and line · Tap the pen again and use <i>Steady lines · natural width</i> to turn it on or off</dd>
 <dt>Pen types</dt><dd>Tap the pen again to choose size (1–40) and color · Ballpoint, fountain pen, brush, pencil, marker, crayon, airbrush, dashed, neon, rainbow and pattern pens (star, heart, flower…)</dd>
 <dt>Background</dt><dd>⋯ menu → Change background: 14 colors and 10 patterns such as grid, lined and music staff · Set separately for each note</dd>
 <dt>Memo preview</dt><dd>Hover over a branch with a link or document, or press and hold its link badge, to peek at its content · Turn on or off in the ⋯ menu</dd>
@@ -1762,7 +1765,7 @@ function help(){modal({title:'사용법',cancel:null,ok:'알겠어요',html:EN?H
 <dt>마인드맵 단추 묶음</dt><dd>마인드맵·omindmap·손 가지는 도구 줄에서 단추 하나로 묶였어요(오른쪽 아래 작은 세모 표시) · 꾹 누르거나, 고른 상태에서 한 번 더 누르면 셋 중에서 골라요 · 고른 도구가 단추에 보여요 · 단축키 M·O·B도 그대로 돼요</dd>
 <dt>선택</dt><dd>탭해서 고르고 끌어 옮기기 · 두 번 탭하면 글 편집 · 마우스로 빈 곳을 끌면 여러 개 선택</dd>
 <dt>도형</dt><dd>도형 도구(R)를 누르면 14가지 모양과 채우기를 고를 수 있어요 · 도형 안에 글을 쓰고, 도형에서 마인드맵이나 손 가지를 뻗을 수 있어요</dd>
-<dt>필기 다듬기</dt><dd>펜으로 쓰면 손떨림을 잡아 선을 매끄럽게 하고, 빠르게 쓴 곳은 조금 가늘게·끝은 살짝 뾰족하게 다듬어 글씨가 예뻐져요 · ㄱ·ㄴ 같은 꺾인 모서리는 그대로 살려요 · 쓰는 동안 화면에 바로바로 그려지고, 그림이 많은 노트에서도 끊기지 않아요 · 펜을 한 번 더 눌러 <i>손떨림 보정 · 자연스러운 굵기</i>로 끄고 켜요</dd>
+<dt>필기 다듬기</dt><dd>펜으로 쓰면 손떨림을 잡아 선을 매끄럽게 하고, 빠르게 쓴 곳은 조금 가늘게·끝은 살짝 뾰족하게 다듬어 글씨가 예뻐져요 · ㄱ·ㄴ 같은 꺾인 모서리는 그대로 살려요 · 쓰는 동안 화면에 바로바로 그려지고, 그림이 많은 노트에서도 끊기지 않아요 · 크롬·엣지에서는 펜 입력을 화면 갱신을 기다리지 않고 바로 받아 그리고, 윈도우·크롬북에서는 시스템이 펜 끝 잉크를 먼저 그려 줘서 펜과 선 사이 틈이 거의 없어요 · 펜을 한 번 더 눌러 <i>손떨림 보정 · 자연스러운 굵기</i>로 끄고 켜요</dd>
 <dt>펜 종류</dt><dd>펜을 한 번 더 누르면 굵기(1~40)와 색도 바로 고를 수 있어요 · 볼펜·만년필·붓·연필·마커·크레용·에어브러시·점선·네온·무지개와 패턴 펜(별·하트·꽃 등)</dd>
 <dt>배경</dt><dd>⋯ 메뉴 → 배경 바꾸기에서 14가지 색과 모눈·줄노트·오선지 등 10가지 무늬 · 노트마다 따로 정해져요</dd>
 <dt>메모 미리보기</dt><dd>링크·문서가 달린 가지에 마우스를 올리거나 고리 표시를 손가락으로 꾹 누르면 내용이 살짝 보여요 · ⋯ 메뉴에서 켜고 끄기</dd>
@@ -2065,6 +2068,17 @@ function inkPt(a,q,ev){const it=a.it,P=it.pts,t=ev.timeStamp||performance.now();
   const al=clamp(.32+S.v*.45,.32,1);S.x+=(q.x-S.x)*al;S.y+=(q.y-S.y)*al;
   if(a.pen)S.p=S.p*.4+pz(ev)*.6;else if(!it.hl){const tg=clamp(.64-S.v*.1,.34,.64);S.p=S.p*.82+tg*.18}
   if(Math.hypot(S.x-P[P.length-3],S.y-P[P.length-2])<.9/cam.z)return;P.push(r1(S.x),r1(S.y),Math.round(S.p*100)/100)}
+let inkPres=null;try{if(navigator.ink&&navigator.ink.requestPresenter)navigator.ink.requestPresenter({presentationArea:cv}).then(p=>{inkPres=p}).catch(()=>{})}catch(_){}
+const DESY=(()=>{try{return!!(g.getContextAttributes&&g.getContextAttributes().desynchronized)}catch(_){return false}})();
+function inkFeed(a,e,raw){let evs=[];try{evs=e.getCoalescedEvents?e.getCoalescedEvents():[]}catch(_){}if(!evs.length)evs=[e];const P=a.it.pts,n0=P.length;
+  if(inkSm)for(const ev of evs)inkPt(a,toW(ev.clientX,ev.clientY),ev);
+  else for(const ev of evs){const q=toW(ev.clientX,ev.clientY);a.tail=[q.x,q.y];if(Math.hypot(q.x-P[P.length-3],q.y-P[P.length-2])<.9/cam.z)continue;P.push(r1(q.x),r1(q.y),pz(ev))}
+  a.it._bb=null;if(raw){a.pred=null;if(DESY)inkNow(a,n0);req()}else inkPredict(a,e)}
+function inkPredict(a,e){let pe=[];try{pe=e.getPredictedEvents?e.getPredictedEvents():[]}catch(_){}const t=a.tail;a.pred=null;if(!pe.length||!t)return;
+  const q=toW(pe[pe.length-1].clientX,pe[pe.length-1].clientY),dx=q.x-t[0],dy=q.y-t[1],d=Math.hypot(dx,dy)*cam.z;if(!d)return;
+  const v=a.sm?a.sm.v:1,cap=Math.min(40,Math.max(0,v*24));if(cap<1)return;const k=Math.min(1,cap/d);a.pred=[t[0]+dx*k,t[1]+dy*k]}
+function inkNow(a,n0){const it=a.it;if(it.hl||(it.b&&it.b!=='ball')||!liveC||!liveK)return;const P=it.pts,pts=P.slice(Math.max(0,n0-6));if(a.tail)pts.push(a.tail[0],a.tail[1],P[P.length-1]);if(pts.length<6)return;DX=cam.x;DY=cam.y;CSC=cam.z*DPR;g.setTransform(CSC,0,0,CSC,0,0);dBall(g,{...it,pts},false)}
+function inkTrail(a,e){const it=a.it;if(!inkPres||it.hl||(it.b&&it.b!=='ball'))return;try{const pr=it.pts[it.pts.length-1];inkPres.updateInkTrailStartPoint(e,{color:colr(it.color,false),diameter:Math.max(1,it.w*cam.z*(it.pr?.35+pr*1.3:1))})}catch(_){}}
 function inkFinish(it,a){if(!inkSm||!a||!a.sm)return;const P=it.pts;if(a.tail){const lx=P[P.length-3],ly=P[P.length-2];if(Math.hypot(a.tail[0]-lx,a.tail[1]-ly)>.5/cam.z)P.push(r1(a.tail[0]),r1(a.tail[1]),P[P.length-1])}
   const n=P.length/3;if(n<4)return;const X=i=>P[i*3],Y=i=>P[i*3+1],R=4/cam.z,cor=new Uint8Array(n);
   for(let i=1;i<n-1;i++){let j=i-1,k=i+1;while(j>0&&Math.hypot(X(i)-X(j),Y(i)-Y(j))<R)j--;while(k<n-1&&Math.hypot(X(k)-X(i),Y(k)-Y(i))<R)k++;const ax=X(i)-X(j),ay=Y(i)-Y(j),bx=X(k)-X(i),by=Y(k)-Y(i),l=Math.hypot(ax,ay)*Math.hypot(bx,by);if(l>0&&(ax*bx+ay*by)/l<.35)cor[i]=1}
