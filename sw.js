@@ -1,5 +1,5 @@
-const V='inknote-v62';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./tpl/breast.png'];
+const V='inknote-v63';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./tpl/breast2.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='inknote-share').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
